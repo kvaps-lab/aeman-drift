@@ -48,3 +48,35 @@ func TestNextAfterIsStrictlyAfter(t *testing.T) {
 		}
 	}
 }
+
+// The due check counts the same calendar as the spawn arithmetic: months are
+// clamped, not rolled. A monthly card whose sprint started on the 31st is due
+// on the 30th of a short month — Go's rolled AddDate would keep it resting
+// until the day after, one carry-over late.
+func TestRecurrenceDueCountsClampedMonths(t *testing.T) {
+	cases := []struct {
+		name string
+		card Card
+		day  string
+		want bool
+	}{
+		{"a week is seven days", Card{Recurrence: RecurrenceWeek, SprintStart: "2026-08-24"}, "2026-08-31", true},
+		{"a week is not six", Card{Recurrence: RecurrenceWeek, SprintStart: "2026-08-24"}, "2026-08-30", false},
+		{"a fortnight is fourteen days", Card{Recurrence: RecurrenceFortnight, SprintStart: "2026-08-17"}, "2026-08-31", true},
+		{"the 31st is due on the 30th of a short month", Card{Recurrence: RecurrenceMonth, SprintStart: "2026-08-31"}, "2026-09-30", true},
+		{"and a day earlier it is not", Card{Recurrence: RecurrenceMonth, SprintStart: "2026-08-31"}, "2026-09-29", false},
+		{"the 31st lands on the 28th after February", Card{Recurrence: RecurrenceMonth, SprintStart: "2026-01-31"}, "2026-02-28", true},
+		{"a leap year keeps the 29th", Card{Recurrence: RecurrenceMonth, SprintStart: "2028-01-31"}, "2028-02-29", true},
+		{"a quarter of clamped months", Card{Recurrence: RecurrenceQuarter, SprintStart: "2026-08-31"}, "2026-11-30", true},
+		{"and a rolled quarter would be a day later", Card{Recurrence: RecurrenceQuarter, SprintStart: "2026-08-31"}, "2026-11-29", false},
+		{"the per-sprint default is always due", Card{Recurrence: RecurrenceSprint, SprintStart: "2026-08-31"}, "2026-08-31", true},
+		{"a cycle card without a sprint is never due", Card{Recurrence: RecurrenceMonth}, "2026-09-30", false},
+		{"nor is one on an unreadable sprint", Card{Recurrence: RecurrenceMonth, SprintStart: "not-a-date"}, "2026-09-30", false},
+	}
+	for _, c := range cases {
+		if got := RecurrenceDue(c.card, c.day); got != c.want {
+			t.Errorf("%s: RecurrenceDue(%+v, %q) = %v, want %v",
+				c.name, c.card, c.day, got, c.want)
+		}
+	}
+}

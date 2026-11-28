@@ -116,12 +116,17 @@ func RecurrenceDue(c Card, day string) bool {
 	}
 }
 
-// addMonths shifts an ISO date by whole calendar months (Go-normalised: Jan 31
-// +1 month = Mar 2/3). A malformed date comes back unchanged.
+// addMonths shifts an ISO date by whole calendar months, keeping the day of
+// month where the target month has it and clamping to its last day where it
+// does not: the 31st's next month is the 30th in June, never Jul 1/2 — Go's
+// own AddDate rolls the overflow forward (Jan 31 +1 month = Mar 2/3), which
+// walks a monthly task off its day and skips the short month (see
+// addMonthsClamped; the due check and the spawn arithmetic must read the
+// same calendar). A malformed date comes back unchanged.
 func addMonths(iso string, months int) string {
 	t, err := time.Parse(isoLayout, iso)
 	if err != nil {
 		return iso
 	}
-	return t.AddDate(0, months, 0).Format(isoLayout)
+	return addMonthsClamped(t, months).Format(isoLayout)
 }
