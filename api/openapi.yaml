@@ -930,12 +930,15 @@ paths:
     patch:
       operationId: patchPerson
       tags: [Board]
-      summary: Set the points a week a PERSON gets through.
+      summary: Set what the roster says about a person.
       description: >-
-        The number a day board measures their load against. 0 takes a set number
-        back and nothing derives one; outside 0..999, or a login that could not
-        be one, is 422. It answers the whole Board resource, whose members carry
-        `load` and `capacity` — that is what the client redraws.
+        Their capacity — the points a week a day board measures their load
+        against — and their wip, the most open cards they may carry at once
+        (the limit take refuses past). 0 takes a number back and nothing
+        derives one; a capacity outside 0..999, a wip outside 0..99, or a
+        login that could not be one, is 422. It answers the whole Board
+        resource, whose members carry `load`, `capacity` and `wip` — that is
+        what the client redraws.
       parameters:
         - $ref: '#/components/parameters/Login'
       requestBody:
@@ -1443,8 +1446,8 @@ components:
             - backwardsDefer
             - badCapacity
             - badDay
+            - badWip
             - bodyTooLarge
-            - capacityRequired
             - cardNotFound
             - cardNotOnBoard
             - crossDomain
@@ -1458,6 +1461,7 @@ components:
             - dependencyTarget
             - descriptionTooLong
             - emptyNote
+            - emptyPatch
             - emptyTitle
             - endBeforeStart
             - forbidden
@@ -2263,6 +2267,13 @@ components:
             The points a week the person gets through — the roster's number, and
             only that, absent when nobody has set one. A day board draws
             load/capacity beside the person and goes red past it.
+        wip:
+          type: integer
+          description: >-
+            The most open cards the person may carry at once — the roster's
+            number, and only that, absent when nobody has set one. It stands
+            beside carrying, so the number a take is refused by (422 wipLimit)
+            is visible before the take.
     DomainInfo:
       type: object
       additionalProperties: false
@@ -2841,14 +2852,17 @@ components:
             stays where the team is.
     PersonPatch:
       type: object
-      required: [capacity]
       properties:
         capacity:
           type: integer
-          x-go-type: '*int'
+          description: The points a week; 0 takes a set number back.
+        wip:
+          type: integer
           description: >-
-            The points a week; 0 takes a set number back. It is required — a
-            body without it is refused (400) rather than read as zero.
+            The most open cards the person may carry at once — the limit take
+            refuses past (422 wipLimit); 0 takes it back. At least one of
+            capacity and wip must be named: a body naming neither is refused
+            (400) rather than read as "change nothing".
     CarryOverBody:
       type: object
       properties:

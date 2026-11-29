@@ -7,15 +7,15 @@ import (
 )
 
 // The board's roster carries, beside how many cards a person is carrying,
-// how much they WEIGH (load) and how much a week they get through
-// (capacity) — server-side, across every team, so a day board read through
-// a filter still draws the whole number beside the person and can go red
-// past it without a second request.
+// how much they WEIGH (load), how much a week they get through (capacity)
+// and the most open cards they may carry at once (wip) — server-side, across
+// every team, so a day board read through a filter still draws the whole
+// number beside the person and can go red past it without a second request.
 func TestMembersCarryLoadAndCapacity(t *testing.T) {
 	today := board.TodayIso()
 	lastWeek := board.AddDays(board.MondayOf(today), -3)
 	b := board.Board{
-		People: map[string]board.Person{"lead": {Capacity: 30}},
+		People: map[string]board.Person{"lead": {Capacity: 30, Wip: 2}},
 		Cards: []board.Card{
 			{ItemID: "a", Team: "alpha", Assignees: []string{"kvaps"}, Size: board.SizeL, SprintStart: today},
 			{ItemID: "b", Team: "alpha", Assignees: []string{"kvaps"}, Size: board.SizeM, SprintStart: today},
@@ -28,11 +28,11 @@ func TestMembersCarryLoadAndCapacity(t *testing.T) {
 	for _, m := range info.Metadata.Members {
 		byLogin[m.Login] = m
 	}
-	if m := byLogin["kvaps"]; m.Load != 6 || m.Capacity != 0 {
-		t.Fatalf("kvaps: %+v — want load 6 (L+M open) and no capacity: a record is not one", m)
+	if m := byLogin["kvaps"]; m.Load != 6 || m.Capacity != 0 || m.Wip != 0 {
+		t.Fatalf("kvaps: %+v — want load 6 (L+M open) and no numbers: a record is not one", m)
 	}
-	if m := byLogin["lead"]; m.Load != 1 || m.Capacity != 30 {
-		t.Fatalf("lead: %+v — want load 1 and the roster's 30", m)
+	if m := byLogin["lead"]; m.Load != 1 || m.Capacity != 30 || m.Wip != 2 {
+		t.Fatalf("lead: %+v — want load 1 and the roster's 30 and 2", m)
 	}
 }
 

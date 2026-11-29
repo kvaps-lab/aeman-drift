@@ -512,8 +512,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Set the points a week a PERSON gets through.
-         * @description The number a day board measures their load against. 0 takes a set number back and nothing derives one; outside 0..999, or a login that could not be one, is 422. It answers the whole Board resource, whose members carry `load` and `capacity` — that is what the client redraws.
+         * Set what the roster says about a person.
+         * @description Their capacity — the points a week a day board measures their load against — and their wip, the most open cards they may carry at once (the limit take refuses past). 0 takes a number back and nothing derives one; a capacity outside 0..999, a wip outside 0..99, or a login that could not be one, is 422. It answers the whole Board resource, whose members carry `load`, `capacity` and `wip` — that is what the client redraws.
          */
         patch: operations["patchPerson"];
         trace?: never;
@@ -744,7 +744,7 @@ export interface components {
              * @description The rule that refused, for a program to branch on. For a rule of the board it is that rule's own name.
              * @enum {string}
              */
-            code: "accessUndecided" | "alreadyFinished" | "alreadyInWork" | "authorizationExpired" | "backwardsDefer" | "badCapacity" | "badDay" | "bodyTooLarge" | "capacityRequired" | "cardNotFound" | "cardNotOnBoard" | "crossDomain" | "crossSiteBlocked" | "customerExists" | "customerName" | "customerNotFound" | "dayIsARecord" | "dependenciesUnsupported" | "dependencyCycle" | "dependencyTarget" | "descriptionTooLong" | "emptyNote" | "emptyTitle" | "endBeforeStart" | "forbidden" | "gestureNotOffered" | "historyTruncated" | "invalidAsOf" | "invalidBody" | "invalidDay" | "invalidParameter" | "invalidSelector" | "invalidStage" | "nameTaken" | "nobodyToTake" | "noEarlierSprint" | "noHistory" | "noPlaceOfItsOwn" | "noReviewer" | "noRoom" | "noSuchView" | "notATarget" | "notAuthenticated" | "notFinished" | "notInWork" | "notOnThisBoard" | "notUnderAnEpic" | "notYoursToRefuse" | "notYoursToRemove" | "noteNotFound" | "noteTooLong" | "openSubtasks" | "ownerFollowsLink" | "ownerNeedsTeam" | "ownerIsThePlans" | "ownershipUnsupported" | "parentLevel" | "parentNotFound" | "planningCard" | "pointsRequired" | "reviewCardLink" | "setupRequired" | "somebodysCard" | "storeLost" | "subtaskDepth" | "teamExists" | "teamInUse" | "takeIntoWork" | "teamNotFound" | "titleTooLong" | "tooManyCards" | "twoPlaces" | "unknownDomain" | "unknownIntent" | "unknownRoute" | "unknownSize" | "unknownStage" | "unknownType" | "unknownZone" | "upstreamFailed" | "viewNeedsField" | "wipLimit";
+            code: "accessUndecided" | "alreadyFinished" | "alreadyInWork" | "authorizationExpired" | "backwardsDefer" | "badCapacity" | "badDay" | "badWip" | "bodyTooLarge" | "cardNotFound" | "cardNotOnBoard" | "crossDomain" | "crossSiteBlocked" | "customerExists" | "customerName" | "customerNotFound" | "dayIsARecord" | "dependenciesUnsupported" | "dependencyCycle" | "dependencyTarget" | "descriptionTooLong" | "emptyNote" | "emptyPatch" | "emptyTitle" | "endBeforeStart" | "forbidden" | "gestureNotOffered" | "historyTruncated" | "invalidAsOf" | "invalidBody" | "invalidDay" | "invalidParameter" | "invalidSelector" | "invalidStage" | "nameTaken" | "nobodyToTake" | "noEarlierSprint" | "noHistory" | "noPlaceOfItsOwn" | "noReviewer" | "noRoom" | "noSuchView" | "notATarget" | "notAuthenticated" | "notFinished" | "notInWork" | "notOnThisBoard" | "notUnderAnEpic" | "notYoursToRefuse" | "notYoursToRemove" | "noteNotFound" | "noteTooLong" | "openSubtasks" | "ownerFollowsLink" | "ownerNeedsTeam" | "ownerIsThePlans" | "ownershipUnsupported" | "parentLevel" | "parentNotFound" | "planningCard" | "pointsRequired" | "reviewCardLink" | "setupRequired" | "somebodysCard" | "storeLost" | "subtaskDepth" | "teamExists" | "teamInUse" | "takeIntoWork" | "teamNotFound" | "titleTooLong" | "tooManyCards" | "twoPlaces" | "unknownDomain" | "unknownIntent" | "unknownRoute" | "unknownSize" | "unknownStage" | "unknownType" | "unknownZone" | "upstreamFailed" | "viewNeedsField" | "wipLimit";
             /** @description Where the person can go to fix the refusal — installing the board's app — for a client to offer as a button. */
             actionUrl?: string;
         };
@@ -1003,6 +1003,8 @@ export interface components {
             load?: number;
             /** @description The points a week the person gets through — the roster's number, and only that, absent when nobody has set one. A day board draws load/capacity beside the person and goes red past it. */
             capacity?: number;
+            /** @description The most open cards the person may carry at once — the roster's number, and only that, absent when nobody has set one. It stands beside carrying, so the number a take is refused by (422 wipLimit) is visible before the take. */
+            wip?: number;
         };
         /** @description One readable repository of the visitor's board: whether they may write it, and which of the board's members can read it — so a reviewer picker offers only people who will see the card. */
         DomainInfo: {
@@ -1254,8 +1256,10 @@ export interface components {
             domain?: string;
         };
         PersonPatch: {
-            /** @description The points a week; 0 takes a set number back. It is required — a body without it is refused (400) rather than read as zero. */
-            capacity: number;
+            /** @description The points a week; 0 takes a set number back. */
+            capacity?: number;
+            /** @description The most open cards the person may carry at once — the limit take refuses past (422 wipLimit); 0 takes it back. At least one of capacity and wip must be named: a body naming neither is refused (400) rather than read as "change nothing". */
+            wip?: number;
         };
         CarryOverBody: {
             team?: string;

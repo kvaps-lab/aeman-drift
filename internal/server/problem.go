@@ -139,6 +139,7 @@ var sentinels = []struct {
 	{boardservice.ErrOwnerFollowsLink, http.StatusUnprocessableEntity, "ownerFollowsLink"},
 	{boardservice.ErrUnknownSize, http.StatusUnprocessableEntity, "unknownSize"},
 	{boardservice.ErrBadCapacity, http.StatusUnprocessableEntity, "badCapacity"},
+	{boardservice.ErrBadWip, http.StatusUnprocessableEntity, "badWip"},
 	// Written in the handler until they were found missing from the
 	// other door — the service holds them now, and the answer a caller
 	// gets must not change with the move.

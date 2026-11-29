@@ -218,8 +218,8 @@ const (
 	BackwardsDefer          ProblemCode = "backwardsDefer"
 	BadCapacity             ProblemCode = "badCapacity"
 	BadDay                  ProblemCode = "badDay"
+	BadWip                  ProblemCode = "badWip"
 	BodyTooLarge            ProblemCode = "bodyTooLarge"
-	CapacityRequired        ProblemCode = "capacityRequired"
 	CardNotFound            ProblemCode = "cardNotFound"
 	CardNotOnBoard          ProblemCode = "cardNotOnBoard"
 	CrossDomain             ProblemCode = "crossDomain"
@@ -233,6 +233,7 @@ const (
 	DependencyTarget        ProblemCode = "dependencyTarget"
 	DescriptionTooLong      ProblemCode = "descriptionTooLong"
 	EmptyNote               ProblemCode = "emptyNote"
+	EmptyPatch              ProblemCode = "emptyPatch"
 	EmptyTitle              ProblemCode = "emptyTitle"
 	EndBeforeStart          ProblemCode = "endBeforeStart"
 	Forbidden               ProblemCode = "forbidden"
@@ -312,9 +313,9 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case BadDay:
 		return true
-	case BodyTooLarge:
+	case BadWip:
 		return true
-	case CapacityRequired:
+	case BodyTooLarge:
 		return true
 	case CardNotFound:
 		return true
@@ -341,6 +342,8 @@ func (e ProblemCode) Valid() bool {
 	case DescriptionTooLong:
 		return true
 	case EmptyNote:
+		return true
+	case EmptyPatch:
 		return true
 	case EmptyTitle:
 		return true
@@ -863,8 +866,11 @@ type OwnBody struct {
 
 // PersonPatch defines model for PersonPatch.
 type PersonPatch struct {
-	// Capacity The points a week; 0 takes a set number back. It is required — a body without it is refused (400) rather than read as zero.
-	Capacity *int `json:"capacity"`
+	// Capacity The points a week; 0 takes a set number back.
+	Capacity *int `json:"capacity,omitempty"`
+
+	// Wip The most open cards the person may carry at once — the limit take refuses past (422 wipLimit); 0 takes it back. At least one of capacity and wip must be named: a body naming neither is refused (400) rather than read as "change nothing".
+	Wip *int `json:"wip,omitempty"`
 }
 
 // PlanGroup defines model for PlanGroup.
@@ -1486,7 +1492,7 @@ type ServerInterface interface {
 	// GetOpenAPI This document, as JSON.
 	// (GET /openapi.json)
 	GetOpenAPI(w http.ResponseWriter, r *http.Request)
-	// PatchPerson Set the points a week a PERSON gets through.
+	// PatchPerson Set what the roster says about a person.
 	// (PATCH /people/{login})
 	PatchPerson(w http.ResponseWriter, r *http.Request, login Login)
 	// SetPresence Share the caller's live card selection; an empty card clears it.
@@ -5273,7 +5279,7 @@ type StrictServerInterface interface {
 	// GetOpenAPI This document, as JSON.
 	// (GET /openapi.json)
 	GetOpenAPI(ctx context.Context, request GetOpenAPIRequestObject) (GetOpenAPIResponseObject, error)
-	// PatchPerson Set the points a week a PERSON gets through.
+	// PatchPerson Set what the roster says about a person.
 	// (PATCH /people/{login})
 	PatchPerson(ctx context.Context, request PatchPersonRequestObject) (PatchPersonResponseObject, error)
 	// SetPresence Share the caller's live card selection; an empty card clears it.

@@ -362,6 +362,11 @@ type Member struct {
 	// person and goes red past it; with no capacity it draws the load alone.
 	Load     int `json:"load,omitempty"`
 	Capacity int `json:"capacity,omitempty"`
+	// Wip is the most open cards the person may carry at once — the roster's
+	// number, absent when nobody has set one (board.WipOfPerson). It stands
+	// beside Carrying so the number a take is refused by (422 wipLimit) is
+	// visible before the take.
+	Wip int `json:"wip,omitempty"`
 }
 
 // DomainInfo is one readable domain of the visitor's board.
@@ -616,7 +621,8 @@ func BoardResourceWith(b board.Board, avatar func(login string) string) BoardInf
 
 // MembersOf is the board's people with the numbers beside each: everyone who
 // is assigned anything, in login order, with what they are carrying (cards),
-// what it weighs (points) and how many points a week they get through.
+// what it weighs (points), how many points a week they get through and the
+// most open cards they may carry at once.
 //
 // It is separate from the board resource because those numbers change on
 // every card write while the rest of the metadata — teams, columns,
@@ -640,7 +646,7 @@ func MembersOf(b board.Board, person func(login string) Member) []Member {
 	people := make([]Member, 0, len(logins))
 	for _, login := range logins {
 		m := Member{Login: login, Carrying: carrying[login], Load: load[login],
-			Capacity: board.CapacityOfPerson(b, login)}
+			Capacity: board.CapacityOfPerson(b, login), Wip: board.WipOfPerson(b, login)}
 		if person != nil {
 			p := person(login)
 			m.Name, m.AvatarURL = p.Name, p.AvatarURL

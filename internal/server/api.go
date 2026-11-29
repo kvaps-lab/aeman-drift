@@ -1330,22 +1330,29 @@ func patchZoneAndSize(ctx context.Context, svc *boardservice.Service, boardID, u
 	return nil
 }
 
-// PatchPerson sets what the roster says about a person — for now their
-// capacity, the points a week their load is measured against
-// (`{"capacity": 40}`; 0 takes a set number back). It answers with the whole
-// Board resource, whose members carry load and capacity: that is what the
-// client redraws.
+// PatchPerson sets what the roster says about a person — their capacity, the
+// points a week their load is measured against, and their wip, the most open
+// cards they may carry at once (`{"capacity": 40}`, `{"wip": 3}`, or both; 0
+// takes a number back). It answers with the whole Board resource, whose
+// members carry load, capacity and wip: that is what the client redraws.
 func (a surface) PatchPerson(ctx context.Context, req apiv1.PatchPersonRequestObject) (apiv1.PatchPersonResponseObject, error) {
 	svc, boardID, err := a.s.serviceOf()
 	if err != nil {
 		return nil, err
 	}
-	if req.Body.Capacity == nil {
-		return nil, problem(http.StatusBadRequest, "capacityRequired",
-			"capacity is required (0 takes a set number back)")
+	if req.Body.Capacity == nil && req.Body.Wip == nil {
+		return nil, problem(http.StatusBadRequest, "emptyPatch",
+			"name what to set: capacity and/or wip (0 takes a number back)")
 	}
-	if err := svc.SetPersonCapacity(ctx, boardID, req.Login, *req.Body.Capacity); err != nil {
-		return nil, err
+	if req.Body.Capacity != nil {
+		if err := svc.SetPersonCapacity(ctx, boardID, req.Login, *req.Body.Capacity); err != nil {
+			return nil, err
+		}
+	}
+	if req.Body.Wip != nil {
+		if err := svc.SetPersonWip(ctx, boardID, req.Login, *req.Body.Wip); err != nil {
+			return nil, err
+		}
 	}
 	b, err := svc.Board(ctx, boardID)
 	if err != nil {

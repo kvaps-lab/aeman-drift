@@ -2393,6 +2393,36 @@ func (b *storeBackend) SetPersonCapacity(ctx context.Context, bd board.Board, lo
 	return nil
 }
 
+// SetPersonWip updates the cached roster in place and queues the write of
+// users/<login>.yaml — the same file, the same frame and the same burst as
+// the capacity: the number a take is refused by moves for every tab at once.
+func (b *storeBackend) SetPersonWip(ctx context.Context, bd board.Board, login string, cards int) error {
+	set := func(target *board.Board) {
+		if target.People == nil {
+			target.People = map[string]board.Person{}
+		}
+		p := target.People[login]
+		p.Wip = cards
+		target.People[login] = p
+	}
+	e := b.store.entry(storeKey(bd.Board))
+	e.mu.Lock()
+	if e.loaded {
+		set(&e.board)
+		e.loadBroadcast()
+	}
+	e.mu.Unlock()
+	b.enqueue(ctx, e, pendingOp{
+		key:   "wip:" + login,
+		desc:  "set the wip limit of " + login,
+		apply: set,
+		exec: func(ctx context.Context) error {
+			return b.inner.SetPersonWip(ctx, bd, login, cards)
+		},
+	})
+	return nil
+}
+
 // SetTeamPoints updates the cached sprint state in place and queues the write
 // of the team's file: the number a week is measured against moves at once,
 // on every board that shows the team.

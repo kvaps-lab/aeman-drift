@@ -129,6 +129,27 @@ func TestSettingACapacityAnnouncesIt(t *testing.T) {
 	}
 }
 
+// The wip limit is the same file and the same frame: a lead setting it moves
+// the number a take is refused by for every tab at once.
+func TestSettingAWipLimitAnnouncesIt(t *testing.T) {
+	const uid = "01CARDWIPLIM0000000000BBBB"
+	srv := gitModeServer(t, seedOneCard(t, uid))
+	if rec := do(t, srv, http.MethodGet, "/api/v1/board", ""); rec.Code != http.StatusOK {
+		t.Fatalf("board: %d %s", rec.Code, rec.Body.String())
+	}
+	sub, cancel := srv.store.subscribe(storeKey(srv.boardRef()), "tab", nil,
+		map[string]bool{"cards": true})
+	defer cancel()
+
+	if rec := do(t, srv, http.MethodPatch, "/api/v1/people/kvaps", `{"wip":2}`); rec.Code != http.StatusOK {
+		t.Fatalf("wip: %d %s", rec.Code, rec.Body.String())
+	}
+	m := memberIn(awaitLoad(t, sub.ch), "kvaps")
+	if m.Wip != 2 {
+		t.Fatalf("the announced member = %+v, want the set wip limit 2", m)
+	}
+}
+
 // awaitSprint reads a subscription until a Sprint frame for the team arrives.
 func awaitSprint(t *testing.T, ch <-chan []byte, team string) apiserver.Sprint {
 	t.Helper()
