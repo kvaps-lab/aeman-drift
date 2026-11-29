@@ -17,8 +17,11 @@ slice per cycle, recorded in EVOLUTION.md.
 1. **Focus over features.** The failure mode this fork exists to prevent is
    overload: too many open items, no order, everything "important". So the
    first tools it grows are the ones that force focus — a work-in-progress
-   limit that refuses new work while the hands are full (cycle 3) — ahead of
-   tools that add more surface.
+   limit that refuses new work while the hands are full (cycle 3), settable
+   through the roster door (`PATCH /people/{login}`, MCP `set_wip`) and
+   visible beside what each person carries (cycle 4) — ahead of tools that
+   add more surface. Next: the web UI's control for the limit, then the
+   deferred business-impact question (a note or a link, not a field).
 2. **Order is a place, never a label.** The fork keeps aeman's founding rule
    and the decision recorded in docs/design/backlog.md: no priority fields,
    no scores. A tool may compute a suggestion; a decision is stored as a

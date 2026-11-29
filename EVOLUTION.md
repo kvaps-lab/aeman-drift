@@ -124,3 +124,45 @@ and showing `wip` beside the load on the board resource so the number a
 take is refused by is visible before the take. And the deferred question
 the dark-theme items keep asking: a place to record business impact per
 card without breaking theme 2 — probably a note or a link, not a field.
+
+
+## 2026-11-29 — cycle 4
+
+**Done.** The WIP limit got its door and its face — cycle 3's "next", done.
+Until now the limit was hand-edit only (a line in users/<login>.yaml) and
+invisible until a take bounced off it. Now `SetPersonWip` sits on the
+service beside `SetPersonCapacity` (login validated, 0..99 — a hundred open
+cards in hand at once is not a limit, it is the absence of one; re-saying
+the number writes nothing; zero takes it back and creates no file for a
+stranger), with the backend method through all five implementations:
+gitstore's `editUser`, the multibackend routing to the primary, the
+visible-backend's primary-write right, the store's write-through cache
+(with a Load broadcast, so the number moves for every tab at once), and
+both test fakes. `PATCH /people/{login}` takes `{"wip": N}` alone or beside
+`capacity` — a body naming neither is 400 `emptyPatch`, replacing
+`capacityRequired`, whose name would lie now that capacity is optional —
+and answers 422 `badWip` for a number that is not a person's hands. MCP
+grows `set_wip` mirroring `set_capacity`. And `members[].wip` now stands
+beside `carrying` on the Board resource, in Load frames and in `get_board`,
+so the number a take is refused by (422 `wipLimit`) is visible before the
+take. Spec, generated Go, generated TypeScript and the docs (api.md,
+backlog.md "Taking", matrix K11) moved together; the conformance tests held
+the three surfaces to one list again.
+
+**Noticed.** `json.Unmarshal` into a reused struct bit my own test: a
+taken-back number is an ABSENT key (`omitempty`), and unmarshalling the new
+response over the old value left the old number standing — the test read
+its own stale memory, not the server's answer. A fresh struct per response.
+Also: making a spec field optional changes its generated Go from the
+`*int` x-go-type override to `**int` — the override and the `required:`
+line were two halves of one trick and have to go together. And a pattern
+worth keeping from cycle 3 held again: the rule landed first (tested,
+pinned in the design docs), the doors second — adding a door to an existing
+rule is a mechanism, not a design session.
+
+**Next.** Still open from cycles 1–2: `board.NextAfter` (remove or re-doc).
+For the WIP limit the last door is the web UI: TeamsModal sets the capacity,
+a wip field beside it. The deferred question stands: business impact per
+card without breaking theme 2 — a note or a link, not a field. Cycles since
+the fork's first release: 4; the recurrence-cycles fix plus this vertical
+are shaping the first tag, likely next cycle or the one after.
