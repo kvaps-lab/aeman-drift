@@ -106,7 +106,11 @@ SPA's tabs are **Me, Team, Backlog, Strategy, Project**.
   and appears on the Team and Me boards; a review nobody has taken makes
   the viewer its reviewer. A task already in work, finished work, a
   subtask, a review somebody has and a parked card somebody else is
-  named on are refused. The card's avatar is the
+  named on are refused. A take that would put more open cards on the
+  viewer than their roster's `wip` allows — the most open cards they may
+  carry at once, a line of their users/<login>.yaml — is refused too
+  (422 `wipLimit`); 0, the default, is nobody has said and refuses
+  nothing. The card's avatar is the
   owner picker (`own`), which hands the card to anybody else.
 - **Live.** The board watches every card of the teams it shows
   (`view=all&team=<set>`, the Team board's watch): a card parked,
