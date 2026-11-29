@@ -26,6 +26,29 @@ var ErrSomebodysCard = errors.New("somebody else is on this card; hand it over w
 // take into work.
 var ErrAlreadyFinished = errors.New("this card is finished; there is nothing to take into work")
 
+// ErrWipLimit is a Take that would put more open work on the actor than
+// their roster's wip allows: the limit is the most open cards they may
+// carry at once, and their hands are full.
+var ErrWipLimit = errors.New("you are carrying as many open cards as your roster allows; finish something before taking more")
+
+// wipGuard is the Take gesture's work-in-progress limit (docs/design/backlog.md
+// "Taking"): the actor's roster file may name the most open cards they may
+// carry at once (users/<login>.yaml, `wip:`), and a take that would put one
+// more open card on them than that is refused before anything is written.
+// Zero — the default — is "nobody has said", and the board refuses nothing:
+// an invented limit would read as a rule somebody agreed to
+// (board.WipOfPerson, the same reason the board does not invent a capacity).
+func wipGuard(b board.Board, actor string) error {
+	limit := board.WipOfPerson(b, actor)
+	if limit == 0 {
+		return nil
+	}
+	if carrying := board.CarryingNow(b, board.TodayIso())[actor]; carrying >= limit {
+		return fmt.Errorf("%w: %d of %d", ErrWipLimit, carrying, limit)
+	}
+	return nil
+}
+
 // Take is the backlog's own gesture, "I take this into work" (K11,
 // docs/design/backlog.md "Taking"). The ACTOR — whoever makes the request,
 // the identity every write records as its author — gets the card on its OWN
@@ -57,6 +80,9 @@ func (s *Service) Take(ctx context.Context, boardID string, itemID string) error
 		if !board.NeedsReviewer(card) {
 			return fmt.Errorf("%w: %q", ErrOwnerFollowsLink, card.Title)
 		}
+		if err := wipGuard(b, actor); err != nil {
+			return err
+		}
 		return s.takeReview(ctx, b, card, actor)
 	}
 	if board.IsSubtask(b, card) {
@@ -70,6 +96,9 @@ func (s *Service) Take(ctx context.Context, boardID string, itemID string) error
 		if a != actor {
 			return fmt.Errorf("%w: %q is %s's", ErrSomebodysCard, card.Title, a)
 		}
+	}
+	if err := wipGuard(b, actor); err != nil {
+		return err
 	}
 	return s.ownByPerson(ctx, boardID, b, card, card.Team, actor)
 }

@@ -96,6 +96,65 @@ func TestTakeIsRefusedWhereThereIsNothingToTake(t *testing.T) {
 	}
 }
 
+// TAKE OVER THE WIP LIMIT: the actor's roster file may name the most open
+// cards they may carry (users/<login>.yaml, `wip:`), and a take that would
+// put one more open card in their hands than that is refused before
+// anything is written. Zero — nobody has said — is no limit at all: the
+// board does not invent one. Taking a plan item is "I answer for this",
+// not work into work, and is not guarded.
+func TestTakeIsRefusedOverTheActorsWipLimit(t *testing.T) {
+	today := board.TodayIso()
+	me := WithActor(ctx, "kvaps")
+	states := map[string]board.SprintState{"alpha": {Current: today, ItemID: "s1"}}
+	hand := []board.Card{
+		{ItemID: "a", Title: "one", Team: "alpha", Assignees: []string{"kvaps"}, StartDate: today, Day: today, SprintStart: today},
+		{ItemID: "b", Title: "two", Team: "alpha", Assignees: []string{"kvaps"}, StartDate: today, Day: today, SprintStart: today},
+	}
+	rest := []board.Card{
+		{ItemID: "p", Title: "parked", Team: "alpha", Parked: true},
+		{ItemID: "x", Title: "on review", Team: "alpha", Stage: board.StageReview, Progress: 50, SprintStart: today, StartDate: today},
+		{ItemID: "rv", Title: "review: on review", Team: "alpha", ReviewOf: "x", Parked: true},
+		{ItemID: "e", Title: "an epic", Type: board.TypeEpic},
+	}
+	seed := func(wip int, said bool) *fakeBackend {
+		f := newFake(append(append([]board.Card{}, hand...), rest...), states)
+		if said {
+			f.b.People = map[string]board.Person{"kvaps": {Wip: wip}}
+		}
+		return f
+	}
+
+	// Full hands: two open cards carried against a limit of two. A task
+	// take is refused, and nothing is written.
+	f := seed(2, true)
+	if err := New(f).Take(me, "acme", "p"); !errors.Is(err, ErrWipLimit) {
+		t.Fatalf("take with full hands = %v, want ErrWipLimit", err)
+	}
+	if c := f.get("p"); !c.Parked || len(c.Assignees) != 0 {
+		t.Fatalf("the refusal wrote: %+v", c)
+	}
+	// A review pickup lands in the same hands, and is refused the same way.
+	if err := New(f).Take(me, "acme", "rv"); !errors.Is(err, ErrWipLimit) {
+		t.Fatalf("take a review with full hands = %v, want ErrWipLimit", err)
+	}
+	// Taking a plan item answers for the plan; it is not work in hand.
+	if err := New(f).Take(me, "acme", "e"); err != nil {
+		t.Fatalf("take a plan item with full hands = %v, want none", err)
+	}
+	if got := f.get("e").Owner; got != "kvaps" {
+		t.Fatalf("the epic's owner = %q, want kvaps", got)
+	}
+
+	// Room for one more: the same take goes through.
+	if err := New(seed(3, true)).Take(me, "acme", "p"); err != nil {
+		t.Fatalf("take with room = %v, want none", err)
+	}
+	// No limit said — no file at all — and nothing refuses.
+	if err := New(seed(0, false)).Take(me, "acme", "p"); err != nil {
+		t.Fatalf("take with no limit = %v, want none", err)
+	}
+}
+
 func TestTakeIsTheBacklogsGesture(t *testing.T) {
 	t.Parallel()
 	for _, v := range []board.View{board.ViewBacklog, board.ViewAll} {

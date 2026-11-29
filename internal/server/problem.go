@@ -101,6 +101,8 @@ var sentinels = []struct {
 	{boardservice.ErrAlreadyInWork, http.StatusUnprocessableEntity, "alreadyInWork"},
 	{boardservice.ErrAlreadyFinished, http.StatusUnprocessableEntity, "alreadyFinished"},
 	{boardservice.ErrSomebodysCard, http.StatusUnprocessableEntity, "somebodysCard"},
+	// The actor's roster wip: a full hand is a rule, not a forge failure.
+	{boardservice.ErrWipLimit, http.StatusUnprocessableEntity, "wipLimit"},
 	// The Strategy board's badge menu (K16): UNASSIGNED on a task not in work.
 	{boardservice.ErrNotInWork, http.StatusUnprocessableEntity, "notInWork"},
 	{boardservice.ErrNotATarget, http.StatusUnprocessableEntity, "notATarget"},

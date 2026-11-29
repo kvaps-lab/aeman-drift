@@ -292,6 +292,7 @@ const (
 	UnknownZone             ProblemCode = "unknownZone"
 	UpstreamFailed          ProblemCode = "upstreamFailed"
 	ViewNeedsField          ProblemCode = "viewNeedsField"
+	WipLimit                ProblemCode = "wipLimit"
 )
 
 // Valid indicates whether the value is a known member of the ProblemCode enum.
@@ -458,6 +459,8 @@ func (e ProblemCode) Valid() bool {
 	case UpstreamFailed:
 		return true
 	case ViewNeedsField:
+		return true
+	case WipLimit:
 		return true
 	default:
 		return false

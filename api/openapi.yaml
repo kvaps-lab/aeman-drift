@@ -360,8 +360,10 @@ paths:
         nothing to take: a subtask or a review somebody already
         has (422 `ownerFollowsLink`), finished work (422 `alreadyFinished`), a
         task already in work (422 `alreadyInWork` — hand it over with `own`),
-        a parked card somebody else is named on (422 `somebodysCard`), and a
-        request that names nobody (422 `nobodyToTake`).
+        a parked card somebody else is named on (422 `somebodysCard`), a
+        request that names nobody (422 `nobodyToTake`), and one that would
+        put more open cards on the caller than their roster's `wip` allows
+        (422 `wipLimit` — finish something first).
       parameters:
         - $ref: '#/components/parameters/View'
         - $ref: '#/components/parameters/Uid'
@@ -1515,6 +1517,7 @@ components:
             - unknownZone
             - upstreamFailed
             - viewNeedsField
+            - wipLimit
         actionUrl:
           type: string
           description: >-
