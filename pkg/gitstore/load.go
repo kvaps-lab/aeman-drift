@@ -57,7 +57,9 @@ type User struct {
 	Login string
 	// Capacity is the points a week somebody set for this person; 0 = none.
 	Capacity int
-	Created  string
+	// Wip is the most open cards the person may carry at once; 0 = none.
+	Wip     int
+	Created string
 }
 
 // Alias is a roster entry that lost the duplicate-name resolution.
@@ -268,7 +270,7 @@ func (l *loader) file(p string, data []byte) error {
 	case PathUser:
 		var f UserFile
 		if f, err = DecodeUser(data); err == nil {
-			l.s.Users = append(l.s.Users, User{Login: ids[0], Capacity: f.Capacity, Created: f.Created})
+			l.s.Users = append(l.s.Users, User{Login: ids[0], Capacity: f.Capacity, Wip: f.Wip, Created: f.Created})
 		}
 	default:
 		l.s.Unknown = append(l.s.Unknown, p)

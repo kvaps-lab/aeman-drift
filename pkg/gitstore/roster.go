@@ -86,8 +86,8 @@ func DecodeCustomer(data []byte) (CustomerFile, error) {
 	return f, err
 }
 
-// UserPath is users/<login>.yaml — a person's roster entry (their capacity),
-// read from the primary only.
+// UserPath is users/<login>.yaml — a person's roster entry (their capacity
+// and wip limit), read from the primary only.
 func UserPath(login string) string { return "users/" + login + ".yaml" }
 
 // UserFile is users/<login>.yaml.
@@ -95,8 +95,11 @@ type UserFile struct {
 	// Capacity is the points a week a lead set for this person; 0 = none
 	// set, and the board does not invent one (board.CapacityOfPerson).
 	Capacity int
-	Created  string
-	Extra    []ExtraField
+	// Wip is the most open cards the person may carry at once; 0 = none set,
+	// and Take refuses nothing (board.WipOfPerson).
+	Wip     int
+	Created string
+	Extra   []ExtraField
 }
 
 // ParsePath is the layout's inverse: what a path is and the ids in it. A
@@ -244,6 +247,9 @@ func EncodeUser(f UserFile) ([]byte, error) {
 	if f.Capacity != 0 {
 		w.b.WriteString("capacity: " + strconv.Itoa(f.Capacity) + "\n")
 	}
+	if f.Wip != 0 {
+		w.b.WriteString("wip: " + strconv.Itoa(f.Wip) + "\n")
+	}
 	w.str("created", f.Created)
 	return w.finish(f.Extra)
 }
@@ -255,6 +261,8 @@ func DecodeUser(data []byte) (UserFile, error) {
 		switch key {
 		case "capacity":
 			f.Capacity, _ = strconv.Atoi(val.Value)
+		case "wip":
+			f.Wip, _ = strconv.Atoi(val.Value)
 		case "created":
 			f.Created = val.Value
 		default:

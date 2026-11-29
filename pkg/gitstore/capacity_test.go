@@ -41,6 +41,38 @@ func TestAPersonsCapacityRoundTripsThroughTheirFile(t *testing.T) {
 	}
 }
 
+// A person's wip limit is one line more — `wip: 3`. Zero writes no line, so a
+// file that carries something else is unchanged by it, and the two numbers
+// travel together when a file carries both.
+func TestAPersonsWipRoundTripsThroughTheirFile(t *testing.T) {
+	data, err := EncodeUser(UserFile{Capacity: 40, Wip: 3, Created: "2026-09-08T10:00:00Z"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), "wip: 3\n") {
+		t.Fatalf("the file carries the limit:\n%s", data)
+	}
+	back, err := DecodeUser(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if back.Wip != 3 || back.Capacity != 40 {
+		t.Fatalf("after the round trip: %+v", back)
+	}
+
+	other, err := DecodeUser([]byte("capacity: 40\ncreated: 2026-09-08T10:00:00Z\n"))
+	if err != nil || other.Wip != 0 {
+		t.Fatalf("a file without the line decodes with none: %+v, %v", other, err)
+	}
+	rewritten, err := EncodeUser(other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(rewritten), "wip") || !strings.Contains(string(rewritten), "capacity: 40") {
+		t.Fatalf("no wip, no line, and the rest as it was:\n%s", rewritten)
+	}
+}
+
 // A TEAM's points a week are one line of its own file — the whole of its
 // capacity block, now that the derived cards-a-week limit beside it is gone.
 func TestATeamsPointsRoundTripThroughItsFile(t *testing.T) {

@@ -339,15 +339,16 @@ func boardFromSnapshotIn(primary string, s Snapshot) board.Board {
 	// The customer roster, in rank order (ties by creation, then id).
 	bd.Customers = customersOf(s.Customers)
 	// The people the roster knows: users/<login>.yaml in the primary — a
-	// capacity a lead set travels here.
+	// capacity or a wip limit a lead set travels here. A file that carries
+	// neither number is nobody's entry at all.
 	for _, u := range s.Users {
-		if u.Capacity == 0 {
+		if u.Capacity == 0 && u.Wip == 0 {
 			continue
 		}
 		if bd.People == nil {
 			bd.People = map[string]board.Person{}
 		}
-		bd.People[u.Login] = board.Person{Capacity: u.Capacity}
+		bd.People[u.Login] = board.Person{Capacity: u.Capacity, Wip: u.Wip}
 	}
 	// The team's capacity rides its state, not a state card: the card only
 	// carries the sprint, and the number belongs beside it.

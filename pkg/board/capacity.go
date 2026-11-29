@@ -1,12 +1,17 @@
 package board
 
-// Person is what the roster says about one login: for now, the points a
-// week they get through, when a lead has set it (0 = nobody has said). It is
-// the primary repository's users/<login>.yaml.
+// Person is what the roster says about one login: the points a week they
+// get through and the most open cards they may carry at once, when a lead
+// has said either (0 = nobody has said). It is the primary repository's
+// users/<login>.yaml.
 type Person struct {
 	// Capacity is the roster's number — points a week — or 0 for "nobody
 	// has said" (see CapacityOfPerson).
 	Capacity int `json:"capacity,omitempty"`
+	// Wip is the roster's work-in-progress limit — the most open cards the
+	// person may carry at once — or 0 for "nobody has said" (see
+	// WipOfPerson).
+	Wip int `json:"wip,omitempty"`
 }
 
 // CapacityOfPerson is how many points a week a person gets through: the
@@ -27,4 +32,13 @@ type Person struct {
 // record that does not go back four weeks.
 func CapacityOfPerson(b Board, login string) int {
 	return b.People[login].Capacity
+}
+
+// WipOfPerson is the most open cards a person may carry at once: the
+// roster's number, and only that. 0 means nobody has set one, and Take
+// refuses nothing — the board does not invent a limit, for the same reason
+// it does not invent a capacity (see CapacityOfPerson): a limit nobody has
+// said would read as a rule somebody agreed to.
+func WipOfPerson(b Board, login string) int {
+	return b.People[login].Wip
 }

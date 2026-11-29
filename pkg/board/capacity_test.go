@@ -40,3 +40,21 @@ func TestAPersonsCapacityIsTheRostersNumberAndNothingElse(t *testing.T) {
 		t.Errorf("a login the board never saw has capacity 0, got %d", got)
 	}
 }
+
+// A person's wip limit is the roster's number, like the capacity: the most
+// open cards they may carry at once. 0 — nobody has said — is no limit at
+// all, not a limit of none.
+func TestAPersonsWipIsTheRostersNumberAndZeroIsNoLimit(t *testing.T) {
+	b := Board{
+		People: map[string]Person{"lead": {Wip: 3}, "zeroed": {Wip: 0}},
+	}
+	if got := WipOfPerson(b, "lead"); got != 3 {
+		t.Errorf("lead: wip = %d, want the roster's 3", got)
+	}
+	if got := WipOfPerson(b, "zeroed"); got != 0 {
+		t.Errorf("zeroed: wip = %d, want 0 — a file that says 0 and no file are the same", got)
+	}
+	if got := WipOfPerson(b, "nobody"); got != 0 {
+		t.Errorf("a login the board never saw has wip 0, got %d", got)
+	}
+}
