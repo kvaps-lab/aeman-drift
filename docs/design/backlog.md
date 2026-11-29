@@ -108,7 +108,9 @@ SPA's tabs are **Me, Team, Backlog, Strategy, Project**.
   subtask, a review somebody has and a parked card somebody else is
   named on are refused. A take that would put more open cards on the
   viewer than their roster's `wip` allows — the most open cards they may
-  carry at once, a line of their users/<login>.yaml — is refused too
+  carry at once, a line of their users/<login>.yaml, set beside the
+  capacity (`PATCH /people/{login}`, MCP `set_wip`) and shown beside
+  their carrying on the board's members — is refused too
   (422 `wipLimit`); 0, the default, is nobody has said and refuses
   nothing. The card's avatar is the
   owner picker (`own`), which hands the card to anybody else.
