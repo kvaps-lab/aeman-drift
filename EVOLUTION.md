@@ -76,3 +76,51 @@ callers since the Process feature retired (#284); its doc comment still says
 contract) or re-doc it as the reference implementation of the cycle calendar.
 (Checked this cycle: `hasNewerRecurrent` is not dead — it backs the
 carry-over's rest check at service.go:838.)
+
+
+## 2026-11-29 — cycle 3
+
+**Done.** Priorities cycle. The site's own diagnosis of the confusion was
+"задачи превышают лимит WIP" — too many open items, no order — so the
+increment is a work-in-progress limit: the most open cards a person may
+carry at once, said once in their roster file (`wip:` in
+users/<login>.yaml, beside `capacity:`), enforced by the Take gesture. Take
+already refused everything that is not a take (finished, in work, somebody
+else's, nobody asking); now it also refuses a take that would land one more
+open card on the actor than their `wip` allows, before anything is written.
+A review pickup lands in the same hands and is guarded the same way;
+taking a plan item ("I answer for this") is not work into work and is not
+guarded. Zero — the default — refuses nothing: the board does not invent a
+limit, for the same recorded reason it does not invent a capacity.
+
+Touched the whole vertical the rule needs: `board.Person.Wip` +
+`WipOfPerson`; the gitstore user-file codec (unknown keys still kept), the
+snapshot load (a user with only `wip` set is no longer dropped — the old
+loader skipped anyone whose capacity was 0), and `boardFromSnapshotIn`;
+the `wipGuard` in Take with the `ErrWipLimit` sentinel; the problem-code
+row, the OpenAPI enum and operation text, and both generated surfaces
+(apiv1 via `go generate`, `schema.d.ts` via `npm run generate`). Design
+docs pinned: backlog.md "Taking" and behavior-matrix K11. Scores and
+priority labels were ruled out on aeman's own doctrine (order is a place,
+not a label — priorities were removed upstream 2026-11-08 for exactly
+this). Ordering judgement went to PRIORITIES.md: the two meta items first
+(this work), then the sandbox-tenant rename as ONE task (its two
+near-duplicates close with it), then the dark-theme asks as ONE task
+(three near-duplicates, two of which are the same page — "журнал" is the
+logs). Eight open items are three real tasks. Created DIRECTION.md (the
+fork's themes: focus over features; order is a place; agent ergonomics;
+small green verticals).
+
+**Noticed.** The repo's conformance tests bite exactly where they should:
+`TestProblemCodesMatchTheSpec` failed the moment the sentinel table named
+a code the OpenAPI enum did not — the spec, the generated Go and the
+generated TypeScript are three surfaces of one list, and `make generate`
+keeps them one. Cheap and worth copying in spirit for any future list.
+
+**Next.** Still open from cycles 1–2: `board.NextAfter` (no callers since
+#284; remove or re-doc). For the WIP limit: a write door (service setter,
+then API/MCP like `set_capacity`) so the limit need not be hand-edited,
+and showing `wip` beside the load on the board resource so the number a
+take is refused by is visible before the take. And the deferred question
+the dark-theme items keep asking: a place to record business impact per
+card without breaking theme 2 — probably a note or a link, not a field.
