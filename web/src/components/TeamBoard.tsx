@@ -33,6 +33,7 @@ import { globalOrderFromGroups, afterIdFor } from "./dndOrder";
 import { isSubtask, subtaskParent, subtaskShows } from "../subtasks";
 import { expandRows, groupedRows, isPlanRow, parentGroupOf, planDrop, planRowUid, reassignable, blockAnchor, type PlanRow } from "../grouping";
 import { counterpartOf } from "../counterpart";
+import type { RecurrenceCycle } from "../recurrence";
 import { ParentGroupHead, type GroupAssign } from "./ParentGroupHead";
 import { GroupBacklogDialog } from "./GroupBacklogDialog";
 import { FoldControls } from "./FoldControls";
@@ -1224,7 +1225,7 @@ export function TeamBoard({
   const handleStage = (
     card: CardModel,
     stage: StageKey | null,
-    recurrence?: "" | "week" | "month",
+    recurrence?: RecurrenceCycle,
   ) => {
     const prev: Partial<CardModel> = {
       stage: card.stage,

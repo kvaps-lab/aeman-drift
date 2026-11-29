@@ -20,7 +20,7 @@ import { Avatar } from "./Avatar";
 import { daysSince, localDateIso } from "../date";
 import { Dropdown } from "./Dropdown";
 import { extractLinks, type CardLink } from "../links";
-import { recurrenceCycles, recurrenceLabel, recurrenceTitle } from "../recurrence";
+import { recurrenceCycles, recurrenceLabel, recurrenceTitle, type RecurrenceCycle } from "../recurrence";
 import { RangeCalendar } from "./RangeCalendar";
 import { derivedLockOf } from "../dependencies";
 
@@ -48,7 +48,7 @@ interface CardProps {
   onStage: (
     card: CardModel,
     stage: StageKey | null,
-    recurrence?: "" | "week" | "month",
+    recurrence?: RecurrenceCycle,
   ) => void;
   /** Pick the implicit "In Progress" status: clears the stage and clamps the
    *  card's progress into [10, 90]. */
@@ -236,11 +236,11 @@ export function Card({
   };
 
   // The recurrent cycle picker: Recurrent expands a submenu on the right —
-  // every sprint (the default), weekly or monthly. Picking a cycle sets the
-  // stage and the cycle together.
+  // every cycle the board stores (the per-sprint default, then the calendar
+  // intervals). Picking a cycle sets the stage and the cycle together.
   const pickRecurrence = (
     e: React.MouseEvent<HTMLButtonElement>,
-    cycle: "" | "week" | "month",
+    cycle: RecurrenceCycle,
   ) => {
     e.stopPropagation();
     setMenuOpen(false);

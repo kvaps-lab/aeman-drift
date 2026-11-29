@@ -151,7 +151,8 @@ export interface Card {
   hierarchy?: HierarchyStatus;
   /** On a review card, its review-round counter (>=2 shown; round 1 implicit). */
   reviewRound?: number;
-  /** A recurrent card's reseed cycle: "" = every sprint, "week" | "month". */
+  /** A recurrent card's reseed cycle: "" = every sprint; "week" | "2weeks" |
+   *  "month" | "quarter". */
   recurrence?: string;
   /** ISO date (yyyy-mm-dd) the card is planned to finish/be due on. */
   day?: string;
@@ -325,7 +326,8 @@ export interface CardPatch {
   /** The cards this one waits for — the whole list, replacing the stored
    *  one; [] clears it. Refused: 422 dependencyTarget, dependencyCycle. */
   dependsOn?: string[];
-  /** Recurrent card's reseed cycle: "" = every sprint, "week" | "month". */
+  /** Recurrent card's reseed cycle: "" = every sprint; "week" | "2weeks" |
+   *  "month" | "quarter". */
   recurrence?: string;
 }
 

@@ -11,9 +11,13 @@ describe("recurrence labels", () => {
 
   it("names the calendar cycles", () => {
     expect(recurrenceLabel("week")).toBe("Weekly");
+    expect(recurrenceLabel("2weeks")).toBe("Every 2 weeks");
     expect(recurrenceLabel("month")).toBe("Monthly");
+    expect(recurrenceLabel("quarter")).toBe("Quarterly");
     expect(recurrenceTitle("week")).toBe("Recurrent (weekly)");
+    expect(recurrenceTitle("2weeks")).toBe("Recurrent (every 2 weeks)");
     expect(recurrenceTitle("month")).toBe("Recurrent (monthly)");
+    expect(recurrenceTitle("quarter")).toBe("Recurrent (quarterly)");
   });
 });
 
