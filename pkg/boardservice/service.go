@@ -1089,12 +1089,12 @@ func (s *Service) reseedRecurrent(ctx context.Context, b board.Board, c board.Ca
 }
 
 // SetRecurrence sets a recurrent card's reseed cycle: "" (every sprint, the
-// default), "week" or "month". Only cards on the recurrent stage carry a
-// cycle — the stage menu is the only path here, and applyStage sheds the
-// cycle when the stage changes.
+// default), "week", "2weeks", "month" or "quarter" (board.ValidRecurrence).
+// Only cards on the recurrent stage carry a cycle — the stage menu is the
+// only path here, and applyStage sheds the cycle when the stage changes.
 func (s *Service) SetRecurrence(ctx context.Context, boardID string, itemID, cycle string) error {
 	if !board.ValidRecurrence(cycle) {
-		return fmt.Errorf("%w: unknown recurrence %q (\"\" | week | month)", ErrInvalidStage, cycle)
+		return fmt.Errorf("%w: unknown recurrence %q (\"\" | week | 2weeks | month | quarter)", ErrInvalidStage, cycle)
 	}
 	b, c, err := s.loadCard(ctx, boardID, itemID)
 	if err != nil {

@@ -1655,8 +1655,9 @@ components:
         recurrence:
           type: string
           description: >-
-            A recurrent card's reseed cycle: absent is every sprint, "week" and
-            "month" once the interval has elapsed.
+            A recurrent card's reseed cycle: absent is every sprint; "week",
+            "2weeks", "month" and "quarter" reseed once that interval has
+            elapsed since the card's sprint.
         dates:
           $ref: '#/components/schemas/CardDates'
         parked:
