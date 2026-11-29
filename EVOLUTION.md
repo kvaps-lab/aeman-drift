@@ -37,3 +37,42 @@ bug, unverified.
 
 **Next.** Either deal with `NextAfter` (re-doc or remove) or verify the
 fortnight/quarter cycle gap in the web pane.
+
+## 2026-11-29 — cycle 2
+
+**Done.** Verified the cycle-1 suspicion: real bug. The board's authoritative
+cycle set is five values (`board.ValidRecurrence`: `""`, `week`, `2weeks`,
+`month`, `quarter` — all accepted by the service, implemented by
+`RecurrenceDue`, carried across reseeds), but the web UI only knew three. A
+card carrying `2weeks`/`quarter` (set via API or MCP, then copied by every
+reseed) showed no pressed option in the pane or the stage menu — the user
+could not see the cycle, and clicking "Weekly" silently downgraded it.
+
+Taught the web UI all five cycles: `RecurrenceCycle`, `recurrenceCycles`,
+labels ("Every 2 weeks", "Quarterly") and tooltips in `web/src/recurrence.ts`;
+`pickRecurrence`/`onStage`/`handleStage` in Card/TeamBoard/MeBoard now take the
+shared type instead of a re-declared three-value union (that drift was the
+mechanism of the bug — the type was written twice and one copy went stale);
+the Repeat segmented control gets `flex-wrap` for its six segments; provider
+doc comments and the behavior matrix S4a row updated. Then the same
+three-cycle claim in the non-UI surfaces, so nothing else lies: the
+`SetRecurrence` error message and doc comment, the MCP `recurrence` field
+description, and the OpenAPI description (regenerated `schema.d.ts` with
+`npm run generate`). All checks green: web build (tsc + vite), 72 test
+files/1071 tests, `go build`, `go vet`, golangci-lint, Go unit tests for
+boardservice and mcpserver.
+
+**Noticed.** Nothing new bugs; the repo's docs are admirably consistent once
+you grep for a claim — every surface that named the cycles named the wrong
+three. `npm ci` in `web/` is fast (~4 s) and `vitest run` takes ~12 s, so UI
+checks are cheap to run every cycle. The stage submenu (`card-stage-submenu`)
+now holds five items; it scrolls fine but at five entries plus the parent row
+it is nearing the height where the flip-to-left logic matters on short
+viewports — no action, just watching.
+
+**Next.** Still open from cycle 1: `board.NextAfter` has no production
+callers since the Process feature retired (#284); its doc comment still says
+"process tasks". Decide: remove it (breaking the exported `pkg/board`
+contract) or re-doc it as the reference implementation of the cycle calendar.
+(Checked this cycle: `hasNewerRecurrent` is not dead — it backs the
+carry-over's rest check at service.go:838.)
