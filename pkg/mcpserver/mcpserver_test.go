@@ -133,7 +133,7 @@ func TestMCPListsTools(t *testing.T) {
 		"list_links", "list_log", "list_notes", "add_note", "edit_note", "delete_note",
 		"rename_team",
 		"reopen_card",
-		"set_capacity", "set_team_capacity",
+		"set_capacity", "set_team_capacity", "set_wip",
 		// The gestures and reads the boards have and the tool set did not.
 		"finished_earlier", "list_sprints",
 		"list_day_logs", "reorder_teams", "delete_team",
@@ -1049,6 +1049,30 @@ func TestAnAgentTakesABacklogCardAsItsPerson(t *testing.T) {
 	}
 	if msg := callErr(t, cs, "take_card", map[string]any{"uid": "w"}); !strings.Contains(msg, "already in work") {
 		t.Fatalf("take on work in hand = %q", msg)
+	}
+}
+
+// The limit set through set_wip is the one take_card enforces: one open card
+// allowed, the first take lands, the second is refused — and 0 takes the
+// limit back, so the same take goes through again.
+func TestAnAgentSetsTheWipLimitTakeRefusesPast(t *testing.T) {
+	today := board.TodayIso()
+	fake := boardservicetest.New([]board.Card{
+		{ItemID: "p1", Title: "first", Team: "alpha", Parked: true},
+		{ItemID: "p2", Title: "second", Team: "alpha", Parked: true},
+	}, map[string]board.SprintState{"alpha": {Current: today, ItemID: "s1"}})
+	cs := connect(t, Config{Board: "acme", ResolveLogin: func(context.Context) (string, error) {
+		return "kvaps", nil
+	}}, fake)
+	call(t, cs, "set_wip", map[string]any{"login": "kvaps", "wip": 1})
+	call(t, cs, "take_card", map[string]any{"uid": "p1", "view": "backlog", "team": "alpha"})
+	if msg := callErr(t, cs, "take_card", map[string]any{"uid": "p2", "view": "backlog", "team": "alpha"}); !strings.Contains(msg, "as many open cards") {
+		t.Fatalf("a take past the limit = %q", msg)
+	}
+	call(t, cs, "set_wip", map[string]any{"login": "kvaps", "wip": 0})
+	call(t, cs, "take_card", map[string]any{"uid": "p2", "view": "backlog", "team": "alpha"})
+	if got := fake.Card("p2"); got == nil || got.Parked {
+		t.Fatalf("with the limit taken back the take lands: %+v", got)
 	}
 }
 

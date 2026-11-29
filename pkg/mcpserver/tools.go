@@ -914,6 +914,27 @@ func (h *server) setCapacity(ctx context.Context, _ *mcp.CallToolRequest, in set
 	return nil, apiserver.BoardResource(b), nil
 }
 
+type setWipInput struct {
+	boardRef
+	Login string `json:"login" jsonschema:"the person's login (required)"`
+	Wip   int    `json:"wip" jsonschema:"the most open cards they may carry at once, 1..99; 0 takes the limit back, and take refuses nothing in its place"`
+}
+
+func (h *server) setWip(ctx context.Context, _ *mcp.CallToolRequest, in setWipInput) (*mcp.CallToolResult, apiserver.BoardInfo, error) {
+	svc, boardID, err := h.ref(ctx, in.boardRef)
+	if err != nil {
+		return nil, apiserver.BoardInfo{}, err
+	}
+	if err := svc.SetPersonWip(ctx, boardID, in.Login, in.Wip); err != nil {
+		return nil, apiserver.BoardInfo{}, err
+	}
+	b, err := svc.Board(ctx, boardID)
+	if err != nil {
+		return nil, apiserver.BoardInfo{}, err
+	}
+	return nil, apiserver.BoardResource(b), nil
+}
+
 // ---- the customer roster (docs/design/ownership.md, O5, O9) ----
 
 type customerNameInput struct {
