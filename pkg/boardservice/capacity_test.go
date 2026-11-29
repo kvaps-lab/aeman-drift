@@ -57,6 +57,54 @@ func TestALeadSetsAPersonsCapacityAndZeroTakesItBack(t *testing.T) {
 	}
 }
 
+// A lead sets a person's wip limit the same way and in the same file — the
+// most open cards they may carry at once, which Take refuses past. Zero takes
+// it back, leaving the board refusing nothing; a number that could not be a
+// person's hands is refused by name.
+func TestALeadSetsAPersonsWipLimitAndZeroTakesItBack(t *testing.T) {
+	f := newFake(nil, map[string]board.SprintState{"alpha": {Current: "2026-09-07"}})
+	svc := New(f)
+	ctx := context.Background()
+
+	if err := svc.SetPersonWip(ctx, "acme", "tym83", 3); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.b.People["tym83"].Wip; got != 3 {
+		t.Fatalf("wip = %d, want 3", got)
+	}
+	// Saying the same number again is not a change and writes nothing.
+	n := f.count("SetPersonWip tym83")
+	if err := svc.SetPersonWip(ctx, "acme", "tym83", 3); err != nil {
+		t.Fatal(err)
+	}
+	if f.count("SetPersonWip tym83") != n {
+		t.Fatal("re-saying the limit must write nothing")
+	}
+	if err := svc.SetPersonWip(ctx, "acme", "tym83", 0); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.b.People["tym83"].Wip; got != 0 {
+		t.Fatalf("zero takes the limit back, got %d", got)
+	}
+	// Taking back a limit nobody set writes nothing either: there is no file
+	// to make for a person the roster never had.
+	if err := svc.SetPersonWip(ctx, "acme", "nobody", 0); err != nil {
+		t.Fatal(err)
+	}
+	if f.saw("SetPersonWip nobody 0") {
+		t.Fatal("clearing an unset limit must not create a roster entry")
+	}
+
+	for _, bad := range []int{-1, 100} {
+		if err := svc.SetPersonWip(ctx, "acme", "tym83", bad); !errors.Is(err, ErrBadWip) {
+			t.Errorf("wip %d: err = %v, want ErrBadWip", bad, err)
+		}
+	}
+	if err := svc.SetPersonWip(ctx, "acme", "  ", 3); !errors.Is(err, ErrBadWip) {
+		t.Errorf("a blank login: err = %v, want ErrBadWip", err)
+	}
+}
+
 // A TEAM's points a week are set the same way, in the team's own file. It is
 // not read off its people: working
 // that sum out means splitting people between teams by a record eleven days

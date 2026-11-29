@@ -478,6 +478,15 @@ func (v *visibleBackend) SetPersonCapacity(ctx context.Context, bd board.Board, 
 	return v.Backend.SetPersonCapacity(ctx, bd, login, points)
 }
 
+// SetPersonWip writes the same users/<login>.yaml in the PRIMARY as the
+// capacity, so it needs the same right.
+func (v *visibleBackend) SetPersonWip(ctx context.Context, bd board.Board, login string, cards int) error {
+	if r := rightsFrom(ctx); r != nil && !r.canWrite(v.primary) {
+		return boardservice.ErrForbidden
+	}
+	return v.Backend.SetPersonWip(ctx, bd, login, cards)
+}
+
 // SetTeamPoints writes the team's own file, in the team's domain — the same
 // file and the same right as its sprint pointer.
 func (v *visibleBackend) SetTeamPoints(ctx context.Context, bd board.Board, team string, points int) error {

@@ -746,6 +746,12 @@ func (b *Backend) SetPersonCapacity(ctx context.Context, _ board.Board, login st
 	return b.editUser(ctx, "capacity", login, func(f *UserFile) { f.Capacity = points })
 }
 
+// SetPersonWip records the most open cards a person may carry at once (0
+// takes it back: Take then refuses nothing for them).
+func (b *Backend) SetPersonWip(ctx context.Context, _ board.Board, login string, cards int) error {
+	return b.editUser(ctx, "wip", login, func(f *UserFile) { f.Wip = cards })
+}
+
 // SetTeamPoints records the points a week a lead set for a team, in the team's
 // own file (0 takes it back). The team must exist:
 // a capacity is said about something already declared.

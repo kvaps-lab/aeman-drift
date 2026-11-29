@@ -81,6 +81,10 @@ type Backend interface {
 	// the person's own repository, and whatever another writer put there —
 	// so an implementation READS it before writing.
 	SetPersonCapacity(ctx context.Context, b board.Board, login string, points int) error
+	// SetPersonWip records the most open cards a person may carry at once
+	// (the same users/<login>.yaml); 0 takes it back, and Take refuses
+	// nothing in its place. Read before writing, as for the capacity.
+	SetPersonWip(ctx context.Context, b board.Board, login string, cards int) error
 	// SetTeamPoints records the points a week a lead set for a TEAM — a
 	// number of its own, not a sum of its people: somebody works out what a
 	// team gets through and writes it down (board.PointsAWeekOf).

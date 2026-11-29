@@ -1964,9 +1964,17 @@ var ErrUnknownSize = errors.New("a size is S, M, L or XL")
 // person could have: negative, or absurd.
 var ErrBadCapacity = errors.New("a capacity is 0 (unset) to 999 points a week")
 
+// ErrBadWip is a wip limit that is not a number of open cards a person could
+// carry at once: negative, or absurd.
+var ErrBadWip = errors.New("a wip limit is 0 (unset) to 99 open cards")
+
 // maxCapacity bounds what a lead can type: a thousand points a week is a
 // slip of the keyboard, not a person.
 const maxCapacity = 999
+
+// maxWip bounds the same for the wip limit, tighter: a hundred open cards in
+// hand at once is not a limit, it is the absence of one.
+const maxWip = 99
 
 // SetPersonCapacity records the points a week a lead set for a person — the
 // number their load is measured against. Zero takes it back, and the board
@@ -1996,6 +2004,34 @@ func (s *Service) SetPersonCapacity(ctx context.Context, boardID string, login s
 		return nil
 	}
 	return s.backend.SetPersonCapacity(ctx, b, login, points)
+}
+
+// SetPersonWip records the most open cards a person may carry at once — the
+// limit Take refuses past (ErrWipLimit) — in the same roster file as their
+// capacity. Zero takes it back, and the board then refuses nothing rather
+// than enforcing a limit of none (board.WipOfPerson): a limit nobody has
+// said would read as a rule somebody agreed to. The number is a judgement,
+// not a derivation — there is no record to read it off, and that is the
+// point of it: somebody decided how much in hand is too much.
+func (s *Service) SetPersonWip(ctx context.Context, boardID string, login string, cards int) error {
+	login = strings.TrimSpace(login)
+	if !isLogin(login) {
+		return fmt.Errorf("%w: %q is not a login", ErrBadWip, login)
+	}
+	if cards < 0 || cards > maxWip {
+		return fmt.Errorf("%w: %d", ErrBadWip, cards)
+	}
+	b, err := s.backend.LoadBoard(ctx, boardID)
+	if err != nil {
+		return err
+	}
+	if p, ok := b.People[login]; ok && p.Wip == cards {
+		return nil
+	}
+	if !hasPerson(b.People, login) && cards == 0 {
+		return nil
+	}
+	return s.backend.SetPersonWip(ctx, b, login, cards)
 }
 
 // SetTeamPoints records the points a week a lead set for a TEAM — the number

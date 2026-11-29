@@ -780,6 +780,16 @@ func (mb *MultiBackend) SetPersonCapacity(ctx context.Context, bd board.Board, l
 	return be.SetPersonCapacity(ctx, bd, login, points)
 }
 
+// SetPersonWip writes in the PRIMARY, for the same reason as the capacity:
+// the limit is one line of the same users/<login>.yaml.
+func (mb *MultiBackend) SetPersonWip(ctx context.Context, bd board.Board, login string, cards int) error {
+	be, err := mb.backend(mb.primary())
+	if err != nil {
+		return err
+	}
+	return be.SetPersonWip(ctx, bd, login, cards)
+}
+
 // SetTeamPoints writes where the TEAM is declared: its capacity is one line
 // of the same file its sprint pointer lives in.
 func (mb *MultiBackend) SetTeamPoints(ctx context.Context, bd board.Board, team string, points int) error {

@@ -532,6 +532,20 @@ func (f *Backend) SetPersonCapacity(_ context.Context, _ board.Board, login stri
 	return nil
 }
 
+// SetPersonWip records a person's wip limit in the roster.
+func (f *Backend) SetPersonWip(_ context.Context, _ board.Board, login string, cards int) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.rec("SetPersonWip %s %d", login, cards)
+	if f.board.People == nil {
+		f.board.People = map[string]board.Person{}
+	}
+	p := f.board.People[login]
+	p.Wip = cards
+	f.board.People[login] = p
+	return nil
+}
+
 // SetTeamPoints records a team's points a week in its sprint state.
 func (f *Backend) SetTeamPoints(_ context.Context, _ board.Board, team string, points int) error {
 	f.mu.Lock()

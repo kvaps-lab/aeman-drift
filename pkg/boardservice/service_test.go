@@ -443,6 +443,19 @@ func (f *fakeBackend) SetPersonCapacity(_ context.Context, _ board.Board, login 
 	return nil
 }
 
+func (f *fakeBackend) SetPersonWip(_ context.Context, _ board.Board, login string, cards int) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.rec("SetPersonWip %s %d", login, cards)
+	if f.b.People == nil {
+		f.b.People = map[string]board.Person{}
+	}
+	p := f.b.People[login]
+	p.Wip = cards
+	f.b.People[login] = p
+	return nil
+}
+
 func (f *fakeBackend) SetSize(_ context.Context, _ board.Board, card board.Card, size board.SizeKey) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
