@@ -90,6 +90,18 @@ Three consequences, each deliberate:
   team and customers are inherited by the cards below as their effective
   ones. With nothing to place it, a planning card lives in the **primary**
   repository, always.
+- **A card's why is a place.** The tree is where the board records WHY
+  work exists, so a card's why is the root of the tree it stands in: the
+  goal, initiative or epic at the top of its lineage — itself, for a root
+  plan item; the reviewed task's, for a review card. A card in no tree has
+  no why: the board cannot say why it exists, and that absence is exactly
+  the loose work the Strategy board lists below the tree. Served as
+  `status.why`, never derived by each client — the rule for reading a root
+  off a lineage (a review card's is its task's planning chain) would
+  otherwise be copied onto every client, the drift the shared type
+  fixed for the recurrence cycles. It refuses nothing; it is the answer to
+  "what earns its place", the question a full pair of hands (the roster's
+  `wip`) makes worth asking.
 
 ### What a level is for
 
@@ -655,6 +667,17 @@ task.
   `TestReassignReviewerOnExistingReview`,
   `TestReassignReviewerWithoutReviewSendsToReview`,
   `TestRemoveReviewerDeletesReviewCard`.
+- H16 — a card's WHY is the root of the plan item tree it stands in: the
+  goal, initiative or epic at the top of its lineage (`board.Why`), itself
+  for a root plan item, the reviewed task's for a review card — a stray
+  parent on the review card is not consulted, and a review of a review
+  answers none. A card in no tree has none: the board cannot say why it
+  exists. Served as `status.why` on every card resource, with the root's
+  team and owner as a lineage entry carries them; never derived by a
+  client. Pinned by board `TestACardsWhyIsTheRootOfItsTree`,
+  `TestACardInNoTreeHasNoWhy`, `TestAReviewCardsWhyIsItsTasks`,
+  `TestWhyStopsOnAParentCycle`, `TestWhyTheOneCardFormAgrees`; apiserver
+  `TestACardResourceCarriesItsWhy`.
 
 Retired: G28, G29, G38, G56 (processes); G15, G54, G57 (mirrors, and the
 subtask-in-a-column rule); B14 and the slot clauses of D2/D6 together
