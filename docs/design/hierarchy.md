@@ -99,9 +99,12 @@ Three consequences, each deliberate:
   `status.why`, never derived by each client — the rule for reading a root
   off a lineage (a review card's is its task's planning chain) would
   otherwise be copied onto every client, the drift the shared type
-  fixed for the recurrence cycles. It refuses nothing; it is the answer to
-  "what earns its place", the question a full pair of hands (the roster's
-  `wip`) makes worth asking.
+  fixed for the recurrence cycles. The absence is also a NUMBER: beside
+  `carrying` and `wip` every member carries `noWhy`, how many of the cards
+  in their hands answer nothing, counted over exactly the carried set — so
+  "hands full" and "unjustified work" are one glance at the roster. It
+  refuses nothing; it is the answer to "what earns its place", the
+  question a full pair of hands (the roster's `wip`) makes worth asking.
 
 ### What a level is for
 
@@ -674,10 +677,13 @@ task.
   answers none. A card in no tree has none: the board cannot say why it
   exists. Served as `status.why` on every card resource, with the root's
   team and owner as a lineage entry carries them; never derived by a
-  client. Pinned by board `TestACardsWhyIsTheRootOfItsTree`,
+  client. The absence is counted too: `members[].noWhy` is how many of a
+  person's carried cards stand in no tree (`board.NoWhyNow` over exactly
+  the `carrying` set). Pinned by board `TestACardsWhyIsTheRootOfItsTree`,
   `TestACardInNoTreeHasNoWhy`, `TestAReviewCardsWhyIsItsTasks`,
-  `TestWhyStopsOnAParentCycle`, `TestWhyTheOneCardFormAgrees`; apiserver
-  `TestACardResourceCarriesItsWhy`.
+  `TestWhyStopsOnAParentCycle`, `TestWhyTheOneCardFormAgrees`,
+  `TestNoWhyNowCountsTheCarriedCardsWithNoWhy`; apiserver
+  `TestACardResourceCarriesItsWhy`, `TestMembersCountTheCarriedCardsWithNoWhy`.
 
 Retired: G28, G29, G38, G56 (processes); G15, G54, G57 (mirrors, and the
 subtask-in-a-column rule); B14 and the slot clauses of D2/D6 together
