@@ -49,6 +49,43 @@ func TestCarryingNowLeavesOutWhatIsNotBeingCarried(t *testing.T) {
 	}
 }
 
+// NoWhyNow is CarryingNow asked the why question (H16): of the cards a
+// person is carrying right now, how many stand in no plan item tree — the
+// work the board cannot say why it exists. It counts exactly the carried
+// set, so the number reads beside carrying and wip as one glance: hands
+// full, and how much of it answers nothing.
+func TestNoWhyNowCountsTheCarriedCardsWithNoWhy(t *testing.T) {
+	t.Parallel()
+	today := "2026-09-02"
+
+	b := Board{Cards: []Card{
+		// A task in a tree: carried, and its why is the goal.
+		{ItemID: "goal", Title: "Reach Europe", Type: TypeGoal},
+		{ItemID: "t1", Title: "Invoices", Parent: "goal", Assignees: []string{"kvaps"}, SprintStart: today},
+		// Loose work: carried, and the board cannot say why it exists.
+		{ItemID: "t2", Title: "Fix build", Assignees: []string{"kvaps"}, SprintStart: today},
+		{ItemID: "t3", Title: "Spike", Assignees: []string{"kvaps"}},
+		// Not carried, so not counted either: parked, finished, nobody's.
+		{ItemID: "t4", Title: "Parked", Assignees: []string{"kvaps"}, Parked: true},
+		{ItemID: "t5", Title: "Done", Assignees: []string{"kvaps"}, Progress: 100},
+		{ItemID: "t6", Title: "Nobody's"},
+		// A review rides its task's why: reviewing tree work answers,
+		// reviewing loose work does not.
+		{ItemID: "rv1", Title: "review: Invoices", ReviewOf: "t1", Assignees: []string{"lexfrei"}},
+		{ItemID: "rv2", Title: "review: Fix build", ReviewOf: "t2", Assignees: []string{"lexfrei"}},
+	}}
+	got := NoWhyNow(b, today)
+	if got["kvaps"] != 2 {
+		t.Errorf("NoWhyNow[kvaps] = %d, want 2 (the loose task and the spike)", got["kvaps"])
+	}
+	if got["lexfrei"] != 1 {
+		t.Errorf("NoWhyNow[lexfrei] = %d, want 1 (the review of loose work)", got["lexfrei"])
+	}
+	if len(got) != 2 {
+		t.Errorf("NoWhyNow = %v, want nobody else in it", got)
+	}
+}
+
 func TestCarryingNowCountsWorkOwedAndWorkOfToday(t *testing.T) {
 	t.Parallel()
 	today := "2026-09-02"

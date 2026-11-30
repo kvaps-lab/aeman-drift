@@ -24,6 +24,25 @@ func CarryingNow(b Board, today string) map[string]int {
 	return out
 }
 
+// NoWhyNow is CarryingNow asked the why question: of the cards a person is
+// carrying right now, how many stand in no plan item tree — the work the
+// board cannot say why it exists (H16). It counts exactly the carried set,
+// so the number stands beside carrying and wip as one glance: hands full,
+// and how much of what is in them answers nothing.
+func NoWhyNow(b Board, today string) map[string]int {
+	out := map[string]int{}
+	planning := PlanningIDs(b)
+	ix := NewIndex(b)
+	for _, c := range b.Cards {
+		if carriedNow(c, today, planning) {
+			if _, ok := ix.Why(c); !ok {
+				out[c.Assignees[0]]++
+			}
+		}
+	}
+	return out
+}
+
 // carriedNow is the one rule behind CarryingNow and LoadNow: whether a card
 // is on somebody's hands today. Counted or weighed, it has to be the same set
 // of cards, or the number beside a person and the points beside them would
