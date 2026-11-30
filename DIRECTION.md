@@ -31,12 +31,14 @@ slice per cycle, recorded in EVOLUTION.md.
    in — the goal, initiative or epic at the top of its lineage — served as
    `status.why` on every card (H16). A card in no tree has no why: the
    board cannot say why it exists, and that absence is now a named,
-   queryable fact rather than a silent gap. Next, in order: a per-person
-   count of carried cards with no why beside `carrying`/`wip`; a list
-   filter (`why=none`) so an agent can ask for exactly the unjustified
-   work; the `wipLimit` refusal naming the actor's no-why cards ("hands
-   full — and these three answer nothing"); the web UI showing a card's
-   why, and reading "Ungrouped" as "no why".
+   queryable fact rather than a silent gap — and, since cycle 6, a NUMBER:
+   `members[].noWhy` counts each person's carried cards that answer
+   nothing, beside `carrying`/`wip`, so "hands full" and "unjustified
+   work" are one glance at the roster. Next, in order: a list filter
+   (`why=none`) so an agent can ask for exactly the unjustified work; the
+   `wipLimit` refusal naming the actor's no-why cards ("hands full — and
+   these three answer nothing"); the web UI showing a card's why, and
+   reading "Ungrouped" as "no why".
 3. **Agent ergonomics.** The fork's user is an agent acting for one person.
    Surfaces that an agent can read and act on matter more than visual ones:
    MCP tools, precise refusal codes, design docs that pin behavior in one

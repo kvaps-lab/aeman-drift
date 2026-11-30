@@ -225,3 +225,42 @@ list filter (`why=none` on the backlog/strategy selectors and MCP
 the web UI: the drawer shows the why, the Backlog's "Ungrouped" reads as
 "no why", TeamsModal grows the wip field (theme 1's last door). Still open
 from cycles 1–2: `board.NextAfter` (remove or re-doc).
+
+
+## 2026-11-30 — cycle 6
+
+**Done.** The first step of cycle 5's road: the no-why absence is now a
+NUMBER beside the person. `board.NoWhyNow` counts, per login, the carried
+cards that stand in no plan item tree — over exactly the `carriedNow` set,
+so the number can never describe a different day than `carrying` does (the
+one-rule-two-questions pattern load.go already had for points). Served as
+`members[].noWhy` beside `carrying`/`wip` on the Board resource, which is
+again one surface with three doors: REST, Load frames and MCP `get_board`
+all read `MembersOf`, so nothing was added to the MCP and nothing could
+drift. Spec, generated TypeScript and docs (api.md's Load frames,
+hierarchy.md's why bullet + pinned H16, matrix row H16) moved together;
+the matrix conformance test held the row to the two new tests. The count
+refuses nothing — it is the glance that makes "hands full" and
+"unjustified work" one fact, and the number the `wipLimit` refusal will
+name. All checks green: go build/vet, unit tests for board, apiserver,
+mcpserver, internal/server and the matrix, golangci-lint, the web build.
+
+**Noticed.** Two tests bit exactly where they should, both by comparing
+whole structs: `TestBoardResourceMembers` (DeepEqual on the member list)
+failed the moment Member grew a field the fixture's loose cards now
+answer — the fixture had to say out loud that its two carried cards are
+both no-why cards, which is a better fixture comment than the one it
+had. And the `x-go-type` alias trick held again: `make generate` touched
+only `schema.d.ts`, the Go side is one struct. One design point worth
+recording: `NoWhyNow` builds an `Index` per call where `CarryingNow`
+needs none — the why question is a walk, not a scan. On a board of
+hundreds of cards that is still nothing, and MembersOf was already doing
+three board-wide passes; a fused single-pass helper can wait for a board
+that notices.
+
+**Next.** The `why=none` list filter (backlog/strategy selectors and MCP
+`list_cards`) — the agent door that asks for exactly the unjustified
+work; then the `wipLimit` refusal naming the actor's no-why cards; then
+the web UI doors (the drawer's why, "Ungrouped" as "no why", TeamsModal's
+wip field). Still open from cycles 1–2: `board.NextAfter` (remove or
+re-doc). Cycles since v0.1.0: 2.
