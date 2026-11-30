@@ -829,6 +829,8 @@ export interface components {
             links?: components["schemas"]["CardLinkRef"][];
             /** @description Every ancestor of the card, ROOT FIRST — the breadcrumb a detail pane draws above it, a task parent included. Absent on a root. A review card, which hangs under nothing of its own, carries the planning chain of the task it reviews. */
             lineage?: components["schemas"]["LineageRef"][];
+            /** @description The root of the plan item tree the card stands in — the goal, initiative or epic at the top of its lineage, the one place the board records WHY the work exists. A root plan item is its own why; a review card's why is its task's. Absent on a card in no tree: the board cannot say why it exists — the loose work the Strategy board lists below the tree. */
+            why?: components["schemas"]["LineageRef"];
             /** @description The card rides a parent TASK — hidden from the day boards, drawn under its parent. A review card's lineage is the reviewed task's chain, so a stray parent of its own cannot be read off it; this is the server's answer. */
             subtask?: boolean;
             /** @description On a REVIEW card, the card it reviews — its uid, title and people — so a client can name it, open it and draw whose it is without looking it up. Absent on every other card, and when the reviewed card is gone. */

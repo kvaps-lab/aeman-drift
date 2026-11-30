@@ -194,6 +194,13 @@ type CardStatus struct {
 	// Lineage is every ancestor of the card, root first — the breadcrumb a
 	// detail pane draws above it. Absent on a root.
 	Lineage []LineageRef `json:"lineage,omitempty"`
+	// Why is the root of the plan item tree the card stands in — the goal,
+	// initiative or epic at the top of its lineage, the one place the board
+	// records why the work exists (docs/design/hierarchy.md, H16). A root
+	// plan item is its own why; a review card's why is its task's. Absent on
+	// a card in no tree: the board cannot say why it exists — the loose work
+	// the Strategy board lists below the tree.
+	Why *LineageRef `json:"why,omitempty"`
 	// Subtask says the card rides a parent TASK (board.IsSubtask). A client
 	// reads it off the lineage's last entry for a task; a REVIEW card's
 	// lineage is the reviewed task's chain, so a stray parent of its own has
@@ -497,6 +504,10 @@ func CardResourceIn(b board.Board, ix *board.Index, c board.Card) Card {
 			ref.Owner = a.Owner
 		}
 		status.Lineage = append(status.Lineage, ref)
+	}
+	if why, ok := ix.Why(c); ok {
+		status.Why = &LineageRef{UID: why.ItemID, Type: why.Type, Title: why.Title, End: why.Day,
+			Team: ix.EffectiveTeam(why), Owner: why.Owner}
 	}
 	if !board.IsPlanning(c) {
 		for i := len(up) - 1; i >= 0; i-- {

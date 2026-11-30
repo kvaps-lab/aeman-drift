@@ -1772,6 +1772,16 @@ components:
             planning chain of the task it reviews.
           items:
             $ref: '#/components/schemas/LineageRef'
+        why:
+          allOf:
+            - $ref: '#/components/schemas/LineageRef'
+          description: >-
+            The root of the plan item tree the card stands in — the goal,
+            initiative or epic at the top of its lineage, the one place the
+            board records WHY the work exists. A root plan item is its own
+            why; a review card's why is its task's. Absent on a card in no
+            tree: the board cannot say why it exists — the loose work the
+            Strategy board lists below the tree.
         subtask:
           type: boolean
           description: >-
