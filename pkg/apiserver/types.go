@@ -374,6 +374,11 @@ type Member struct {
 	// beside Carrying so the number a take is refused by (422 wipLimit) is
 	// visible before the take.
 	Wip int `json:"wip,omitempty"`
+	// NoWhy is how many of the carried cards stand in no plan item tree —
+	// the work the board cannot say why it exists (board.NoWhyNow, H16). It
+	// counts exactly the Carrying set, so "hands full" and "unjustified
+	// work" are one glance at the roster.
+	NoWhy int `json:"noWhy,omitempty"`
 }
 
 // DomainInfo is one readable domain of the visitor's board.
@@ -632,8 +637,9 @@ func BoardResourceWith(b board.Board, avatar func(login string) string) BoardInf
 
 // MembersOf is the board's people with the numbers beside each: everyone who
 // is assigned anything, in login order, with what they are carrying (cards),
-// what it weighs (points), how many points a week they get through and the
-// most open cards they may carry at once.
+// what it weighs (points), how many points a week they get through, the
+// most open cards they may carry at once and how many of the carried cards
+// answer no why.
 //
 // It is separate from the board resource because those numbers change on
 // every card write while the rest of the metadata — teams, columns,
@@ -654,10 +660,12 @@ func MembersOf(b board.Board, person func(login string) Member) []Member {
 	today := board.TodayIso()
 	carrying := board.CarryingNow(b, today)
 	load := board.LoadNow(b, today)
+	noWhy := board.NoWhyNow(b, today)
 	people := make([]Member, 0, len(logins))
 	for _, login := range logins {
 		m := Member{Login: login, Carrying: carrying[login], Load: load[login],
-			Capacity: board.CapacityOfPerson(b, login), Wip: board.WipOfPerson(b, login)}
+			Capacity: board.CapacityOfPerson(b, login), Wip: board.WipOfPerson(b, login),
+			NoWhy: noWhy[login]}
 		if person != nil {
 			p := person(login)
 			m.Name, m.AvatarURL = p.Name, p.AvatarURL

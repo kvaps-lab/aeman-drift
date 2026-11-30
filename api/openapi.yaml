@@ -2284,6 +2284,13 @@ components:
             number, and only that, absent when nobody has set one. It stands
             beside carrying, so the number a take is refused by (422 wipLimit)
             is visible before the take.
+        noWhy:
+          type: integer
+          description: >-
+            How many of the carried cards stand in no plan item tree — the
+            work the board cannot say why it exists. It counts exactly the
+            carrying set, so "hands full" and "unjustified work" are one
+            glance at the roster.
     DomainInfo:
       type: object
       additionalProperties: false

@@ -308,10 +308,11 @@ func TestBoardResourceMembers(t *testing.T) {
 	// what its kind costs unsized: lllamnyp's is a REVIEW and weighs S = 1,
 	// octocat's is ordinary and weighs the default M = 2. Nobody has set
 	// either of them a capacity, so there is none — the board does not read
-	// one off its own record.
+	// one off its own record. And neither card stands in a plan item tree,
+	// so each person's one carried card is also their one with no why.
 	want := []Member{
-		{Login: "lllamnyp", AvatarURL: "https://cdn.example/lllamnyp", Carrying: 1, Load: 1},
-		{Login: "octocat", AvatarURL: "https://cdn.example/octocat", Carrying: 1, Load: 2},
+		{Login: "lllamnyp", AvatarURL: "https://cdn.example/lllamnyp", Carrying: 1, Load: 1, NoWhy: 1},
+		{Login: "octocat", AvatarURL: "https://cdn.example/octocat", Carrying: 1, Load: 2, NoWhy: 1},
 	}
 	if !reflect.DeepEqual(with.Metadata.Members, want) {
 		t.Fatalf("members with avatars = %+v", with.Metadata.Members)

@@ -45,3 +45,21 @@ func TestACardResourceCarriesItsWhy(t *testing.T) {
 		}
 	}
 }
+
+// The why is also a number beside the person: members[].noWhy counts the
+// carried cards that stand in no tree, so "hands full" (carrying against
+// wip) and "unjustified work" are one glance at the roster.
+func TestMembersCountTheCarriedCardsWithNoWhy(t *testing.T) {
+	t.Parallel()
+	byLogin := map[string]Member{}
+	for _, m := range MembersOf(hierarchyBoard(), nil) {
+		byLogin[m.Login] = m
+	}
+	m, ok := byLogin["dev"]
+	if !ok {
+		t.Fatal("dev not among the members")
+	}
+	if m.Carrying != 2 || m.NoWhy != 1 {
+		t.Fatalf("dev: %+v — want carrying 2 (the tree task and the loose one), noWhy 1", m)
+	}
+}

@@ -1007,6 +1007,8 @@ export interface components {
             capacity?: number;
             /** @description The most open cards the person may carry at once — the roster's number, and only that, absent when nobody has set one. It stands beside carrying, so the number a take is refused by (422 wipLimit) is visible before the take. */
             wip?: number;
+            /** @description How many of the carried cards stand in no plan item tree — the work the board cannot say why it exists. It counts exactly the carrying set, so "hands full" and "unjustified work" are one glance at the roster. */
+            noWhy?: number;
         };
         /** @description One readable repository of the visitor's board: whether they may write it, and which of the board's members can read it — so a reviewer picker offers only people who will see the card. */
         DomainInfo: {
