@@ -128,6 +128,14 @@ func Lineage(b Board, c Card) []Card { return NewIndex(b).Lineage(c) }
 // Strategy.
 func HasPlanningAncestor(b Board, c Card) bool { return NewIndex(b).HasPlanningAncestor(c) }
 
+// Why is the root of the plan item tree a card stands in — the goal,
+// initiative or epic at the top of its lineage, the one place the board
+// records WHY the work exists (docs/design/hierarchy.md, H16). A root plan
+// item is its own why; a review card's why is its task's. A card in no tree
+// has none: the board cannot say why it exists — the loose work the
+// Strategy board lists below the tree (H9).
+func Why(b Board, c Card) (Card, bool) { return NewIndex(b).Why(c) }
+
 // ChildrenOf is every card whose parent is the given one, planning cards and
 // tasks alike, in board order. (Children, in subtasks.go, is the narrower
 // question: the SUBTASKS of a task.)

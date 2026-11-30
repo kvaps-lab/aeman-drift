@@ -349,6 +349,30 @@ func (ix *Index) HasPlanningAncestor(c Card) bool {
 	return false
 }
 
+// Why is board.Why: the root of the plan item tree the card stands in.
+func (ix *Index) Why(c Card) (Card, bool) {
+	if c.ReviewOf != "" {
+		// A review card hangs under nothing of its own: its why is the
+		// reviewed task's, as its lineage is the task's planning chain. A
+		// review of a review is a stray state no door writes; it answers no
+		// why of its own rather than walk a chain of copies.
+		if task, ok := ix.Find(c.ReviewOf); ok && task.ReviewOf == "" {
+			return ix.Why(task)
+		}
+		return Card{}, false
+	}
+	for _, a := range ix.Lineage(c) {
+		if IsPlanning(a) {
+			return a, true
+		}
+	}
+	// A root plan item is its own why: it is where the why is recorded.
+	if IsPlanning(c) {
+		return c, true
+	}
+	return Card{}, false
+}
+
 // ChildrenOf is board.ChildrenOf: every card under the given one, planning
 // cards and tasks alike, in board order.
 func (ix *Index) ChildrenOf(id string) []Card {
