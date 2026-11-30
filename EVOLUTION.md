@@ -166,3 +166,62 @@ a wip field beside it. The deferred question stands: business impact per
 card without breaking theme 2 — a note or a link, not a field. Cycles since
 the fork's first release: 4; the recurrence-cycles fix plus this vertical
 are shaping the first tag, likely next cycle or the one after.
+
+
+## 2026-11-30 — cycle 5 (insight)
+
+**The insight.** Stepped back and read the fork's own papers as one
+document. PRIORITIES.md — the owner's real backlog — asks the same question
+on every single external item: «А какой у этого бизнес-импакт?» ("what is
+the business impact?"). Nobody answers it; the items pile up duplicated and
+unranked, and the two meta items are "I am lost in priorities". Cycles 3–4
+answered the overload half (a WIP limit: the board refuses more work while
+the hands are full) and deferred the impact half twice ("a note or a link,
+not a field"). The insight: the answer is neither a note nor a field — it
+already IS a place. The hierarchy's own doctrine says it: the tree says
+*why* a task exists, the backlog says *when*. A task's business impact is
+the ROOT of the plan item tree it stands in — the goal (or root initiative,
+or root epic) at the top of its lineage. A task in no tree has no recorded
+why, and the board has drawn that state all along without naming it: the
+Strategy board's loose work (H9), the Backlog's "Ungrouped". So the fork's
+direction sharpens from "a board that orders work" to "a board that
+justifies work": theme 2 generalized — a place, never a label, for impact
+as for order.
+
+**Done.** The first vertical of that direction: a card's WHY is now a
+first-class, served fact. `board.Why` / `Index.Why` (root of the lineage,
+itself for a root plan item, the reviewed task's for a review card — a
+stray parent on the review not consulted, a review of a review answers
+none, the walk bounded against parent cycles), pinned by five domain tests
+written first. Served as `status.why` on every card resource (a
+`LineageRef`: uid, type, title, end, team, owner — the root as a lineage
+entry carries it), which is one surface with three doors: REST, MCP
+(`get_card`, `list_cards` — no second door to drift) and the generated
+TypeScript. Spec, generated code, docs (hierarchy.md "A card's why is a
+place" + pinned H16, matrix row H16, api.md) moved together; the matrix
+conformance test held the row to real tests. The why refuses nothing — it
+is the answer to "what earns its place", not a gate. Released v0.1.0: five
+cycles, the recurrence fixes, the WIP vertical and this insight are the
+fork's first tag.
+
+**Noticed.** The codebase already spoke the word: backlog.md and the README
+both say the hierarchy "says *why* a task exists" — the concept was
+documented doctrine, just never served. Naming the field `why` (not
+"anchor", which the ordering model already uses for drop anchors, K5/K13)
+keeps one word per concept. And the deferred-question pattern paid off:
+three cycles punted on "impact per card" waiting for a shape that breaks no
+doctrine; the shape was already in the tree. Also: `make generate` left
+`api.gen.go` untouched — the generated Go types are aliases to
+`apiserver`'s, so a new status field regenerates only `schema.d.ts`; the
+spec is still the contract both are diffed against.
+
+**Next.** The plan, in order (DIRECTION.md theme 2): a per-person count of
+carried cards with no why beside `carrying`/`wip` on the Board resource —
+the number that makes "full hands" and "unjustified work" one glance; a
+list filter (`why=none` on the backlog/strategy selectors and MCP
+`list_cards`) so an agent can ask for exactly the unjustified work; the
+`wipLimit` refusal naming the actor's no-why cards — the refusal that says
+"hands full" should also say "and these three answer nothing, drop one";
+the web UI: the drawer shows the why, the Backlog's "Ungrouped" reads as
+"no why", TeamsModal grows the wip field (theme 1's last door). Still open
+from cycles 1–2: `board.NextAfter` (remove or re-doc).
