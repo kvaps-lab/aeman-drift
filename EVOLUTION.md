@@ -305,3 +305,45 @@ the count and the filter are both in place, so the refusal has everything
 to name them with. Then the web UI doors: the drawer's why, the Backlog's
 "Ungrouped" reading as "no why", TeamsModal's wip field. Still open from
 cycles 1–2: `board.NextAfter` (remove or re-doc). Cycles since v0.1.0: 3.
+
+## 2026-12-01 — cycle 8 (priorities)
+
+**Done.** Priorities cycle, out of turn: the site reports confusion 0.6 with
+four open items and no clear order. The increment is the wip limit's missing
+other half. Cycles 3–4 built the refusal — hands full, no new work — but a
+refusal is not an order: it says stop, never where to start. `board.FinishFirst`
+answers "what do I finish first": exactly the carried set (`carriedNow` — the
+same cards `CarryingNow` counts, `LoadNow` weighs and `NoWhyNow` questions;
+one rule, now four questions), lightest first by what each card still weighs
+(`CarriedPoints`, the LoadNow accounting: the size's points, an umbrella its
+OPEN children, never discounted by progress), ties in board order — the place
+breaks a tie, so the answer is the board's own and not a score. Finished work
+is not in the set: a done card is closed, not scheduled. One door, the agent's
+(theme 3): MCP `finish_first`, a list_cards row plus `points`, defaulting to
+the person the agent acts for; pinned as matrix F4 and listed in api.md. The
+rule, applied to the site's four items, wrote PRIORITIES.md: the two
+record-what-finished loops first — patroni-go's DCS interface record (a design
+contract the repo's next steps stand on) before kubectl-at's store milestone
+(reached and stable; the tie between two light closes broken by judgement,
+there being no recorded place) — then the one real new front, cozystack-drift's
+plunger chart, and last the aeman item, which is already satisfied: the diary
+holds cycles 5–7 and DIRECTION.md is current, so this entry supersedes "cycle 4
+diary and direction" — close it, do no work. All checks green: go build/vet,
+unit tests for board, mcpserver and the matrix, golangci-lint.
+
+**Noticed.** The conformance tests bit in the right place again:
+`TestMCPListsTools` counts the tool set, so a new tool is a deliberate act —
+the count and the want-list move together, and the count failing was the
+reminder. And the design fell out of the load family's own rule: because
+`carriedNow` is ONE set, "what do I finish first" needed no new notion of
+in-hand, only an order over the set the board already counts — the same
+one-rule-two-questions pattern as the why filter, a fourth time. The umbrella
+rule paid off in the ordering judgement itself: the aeman item weighs nothing
+because its work is done, and a lightest-first order says exactly that by
+leaving it out.
+
+**Next.** The declared road stands: the `wipLimit` refusal naming the actor's
+no-why cards (theme 2), then the web UI doors (the drawer's why, "Ungrouped"
+as "no why", TeamsModal's wip field). `finish_first`'s REST and UI doors wait
+for a client that asks — the rule is in pkg/board, door-agnostic. Still open
+from cycles 1–2: `board.NextAfter` (remove or re-doc). Cycles since v0.1.0: 4.

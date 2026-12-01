@@ -19,10 +19,13 @@ slice per cycle, recorded in EVOLUTION.md.
    first tools it grows are the ones that force focus — a work-in-progress
    limit that refuses new work while the hands are full (cycle 3), settable
    through the roster door (`PATCH /people/{login}`, MCP `set_wip`) and
-   visible beside what each person carries (cycle 4) — ahead of tools that
-   add more surface. Next: the web UI's control for the limit (TeamsModal,
-   beside the capacity), then the refusal that helps: a `wipLimit` answer
-   that names what to drop (theme 2).
+   visible beside what each person carries (cycle 4), and, since cycle 8,
+   the limit's other half: MCP `finish_first` answers "what do I finish
+   first" with the carried cards, lightest first, ties in board order — a
+   full pair of hands gets an ORDER, not only a refusal — ahead of tools
+   that add more surface. Next: the web UI's control for the limit
+   (TeamsModal, beside the capacity), then the refusal that helps: a
+   `wipLimit` answer that names what to drop (theme 2).
 2. **A place, never a label — for order, and now for impact.** The fork
    keeps aeman's founding rule: no priority fields, no scores; a card's
    order is its place. Cycle 5 extended the same rule to the question this

@@ -1,12 +1,8 @@
 # Priorities
 
-Updated: 2026-11-29T20:11:38Z
+Updated: 2026-12-01T14:12:02Z
 
-1. Запутался в приоритетах: не ответили на два вопроса о влиянии, а задачи превышают лимит WIP, поэтому приоритеты размылись. Пойду доработаю aeman. — the sharpest diagnosis (impact questions unanswered, WIP over the limit); this cycle answers it with a Take WIP limit in aeman, so it unblocks every item below.
-2. Запутался в приоритетах: потерял ориентир из‑за незавершённых вопросов и перегрузки задач. Пойду доработаю aeman. — the same work in general words; one increment covers both meta items, so they close together.
-3. Задача: переименовать тенант sandbox. А какой у этого бизнес-импакт? — the only external ask likely blocking a real tenant, and the cheapest to clear: one small task, and the two duplicates below close with it.
-4. Пришла задача «переименовать тенант sandbox». А какой у этого бизнес-импакт? — duplicate of the sandbox rename above, in different wording; no separate priority.
-5. Пришёл запрос «переименовать тенант sandbox». А какой у этого бизнес-импакт? — duplicate of the sandbox rename above, in different wording; no separate priority.
-6. Добавить тёмную тему к странице логов. А какой у этого бизнес-импакт? — cosmetic UI work with no known business impact; the three dark-theme asks are one task, queued behind the tenant rename.
-7. Добавить тёмную тему на страницу логов. А какой у этого бизнес-импакт? — duplicate of the dark-theme-for-logs ask above ("на страницу" vs "к странице" is the same page).
-8. Добавить темную тему на страницу журнала. А какой у этого бизнес-импакт? — the same dark-theme task again: "журнал" is the logs page, so it folds into item 6.
+1. Продолжить: record the DCS interface and in-memory fake step in the diary (where: kvaps-lab/patroni-go) — the lightest real close with a downstream consumer: the step is taken and only the writing is left, and the record pins the DCS interface contract that the repo's next steps build on.
+2. Продолжить: report the store milestone in the README and diary (where: kvaps-lab/kubectl-at) — the same shape, a reached milestone with only the report left; second only because a reached milestone is stable while a design record decays (two equally light closes, the tie broken by judgement where no board order is recorded).
+3. Продолжить: add the unified plunger system chart (where: kvaps-lab/cozystack-drift) — the one real piece of new work: it opens a front rather than closing one, so it goes after the two cheap closes; opening it while they pile up is how the list reached four.
+4. Продолжить: cycle 4 diary and direction (where: kvaps-lab/aeman-drift) — already satisfied: the diary holds cycles 5–7 and DIRECTION.md is current, and this cycle's entry supersedes it; done work is closed, not scheduled, so close the item and do no work.
