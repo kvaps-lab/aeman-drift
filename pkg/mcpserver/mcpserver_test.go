@@ -1194,6 +1194,44 @@ func TestMCPListCardsStrategyByStatus(t *testing.T) {
 	}
 }
 
+// H16 — list_cards takes the why filter like the HTTP listing (ADR 0002):
+// why=none keeps exactly the cards standing in no plan item tree — the
+// Strategy board's loose work, the unjustified rows of a backlog — and a
+// value the rule does not have is refused, not read as no filter.
+func TestMCPListCardsFiltersByWhy(t *testing.T) {
+	today := board.TodayIso()
+	fake := boardservicetest.New([]board.Card{
+		{ItemID: "epic", Title: "Billing", Type: board.TypeEpic},
+		{ItemID: "work", Title: "Receipts", Parent: "epic", Team: "alpha", SprintStart: today, StartDate: today},
+		{ItemID: "fin", Title: "Refunds", Parent: "epic", Team: "alpha", Progress: 100, StartDate: today},
+		{ItemID: "loose", Title: "Loose", Team: "alpha", SprintStart: today, StartDate: today},
+		{ItemID: "bin", Title: "Parked loose", Team: "alpha", Parked: true},
+		{ItemID: "shelf", Title: "Parked in tree", Parent: "epic", Team: "alpha", Parked: true},
+	}, map[string]board.SprintState{"alpha": {Current: today, ItemID: "s1"}})
+	cs := connect(t, Config{Board: "acme"}, fake)
+	// The strategy's loose work: the loose task and the parked loose one —
+	// not the tree (the epic, its tasks) and not the parked task under it.
+	got := textOf(call(t, cs, "list_cards", map[string]any{"view": "strategy", "why": "none"}))
+	if !listed(got, "loose") || !listed(got, "bin") || listed(got, "epic") ||
+		listed(got, "work") || listed(got, "shelf") {
+		t.Fatalf("strategy why=none: %s", got)
+	}
+	// The backlog's unjustified rows: the parked loose task, not the parked
+	// one standing under the epic.
+	got = textOf(call(t, cs, "list_cards", map[string]any{"view": "backlog", "team": "alpha", "why": "none"}))
+	if !listed(got, "bin") || listed(got, "shelf") {
+		t.Fatalf("backlog why=none: %s", got)
+	}
+	res, err := cs.CallTool(context.Background(), &mcp.CallToolParams{Name: "list_cards",
+		Arguments: map[string]any{"why": "tree"}})
+	if err == nil && !res.IsError {
+		t.Fatalf("an unknown why was read: %s", textOf(res))
+	}
+	if surface := toolSurface(t, "list_cards"); !strings.Contains(surface, "why") {
+		t.Errorf("list_cards does not offer the why filter")
+	}
+}
+
 // listed reports a card a list_cards answer holds as an item (not one it
 // names in another card's status).
 func listed(got, uid string) bool {
