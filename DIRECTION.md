@@ -34,11 +34,13 @@ slice per cycle, recorded in EVOLUTION.md.
    queryable fact rather than a silent gap — and, since cycle 6, a NUMBER:
    `members[].noWhy` counts each person's carried cards that answer
    nothing, beside `carrying`/`wip`, so "hands full" and "unjustified
-   work" are one glance at the roster. Next, in order: a list filter
-   (`why=none`) so an agent can ask for exactly the unjustified work; the
-   `wipLimit` refusal naming the actor's no-why cards ("hands full — and
-   these three answer nothing"); the web UI showing a card's why, and
-   reading "Ungrouped" as "no why".
+   work" are one glance at the roster. Since cycle 7 the absence is ASKABLE
+   too: `why=none` on any listing (REST query, watch, MCP `list_cards`)
+   keeps exactly the unjustified work — the strategy board's loose strip
+   alone, a backlog's unjustified rows. Next, in order: the `wipLimit`
+   refusal naming the actor's no-why cards ("hands full — and these three
+   answer nothing"); the web UI showing a card's why, and reading
+   "Ungrouped" as "no why".
 3. **Agent ergonomics.** The fork's user is an agent acting for one person.
    Surfaces that an agent can read and act on matter more than visual ones:
    MCP tools, precise refusal codes, design docs that pin behavior in one

@@ -258,9 +258,50 @@ hundreds of cards that is still nothing, and MembersOf was already doing
 three board-wide passes; a fused single-pass helper can wait for a board
 that notices.
 
-**Next.** The `why=none` list filter (backlog/strategy selectors and MCP
-`list_cards`) — the agent door that asks for exactly the unjustified
-work; then the `wipLimit` refusal naming the actor's no-why cards; then
+**Next.** The `wipLimit` refusal naming the actor's no-why cards — the refusal that says
+"hands full" should also say "and these three answer nothing, drop one"; then
 the web UI doors (the drawer's why, "Ungrouped" as "no why", TeamsModal's
 wip field). Still open from cycles 1–2: `board.NextAfter` (remove or
 re-doc). Cycles since v0.1.0: 2.
+
+## 2026-12-01 — cycle 7
+
+**Done.** The second step of cycle 5's road: the no-why absence is now
+ASKABLE. `why=none` on a card listing keeps exactly the cards standing in
+no plan item tree — the unjustified work — on every view: the strategy
+board's loose-work strip read alone, a backlog narrowed to its unjustified
+parked rows, a day board's unjustified rows. One rule, one more door:
+`apiserver.Selector.Why` filtered in `FilterCards` straight off
+`Index.Why`, the same question `status.why` answers, so a listing cannot
+disagree with a card about its why; `none` is the one value and a typo is
+400 `invalidSelector`, never quietly no filter (`CheckWhy`, the CheckStatus
+contract). Three doors on one surface, as ever: the HTTP query, the watch
+selector and MCP `list_cards` (whose description now names the filter).
+Spec, generated Go and TypeScript moved together (`make generate`), and the
+docs pinned it in hierarchy.md's H16 bullet, the matrix row and api.md's
+selector list. Two design judgements worth recording. First, the filter is
+a plain field selector, NOT a strategy narrowing like team/customer/owner/
+status: it asks a per-card question and brings no ancestors — so the
+strategy's "each with its ancestors" clause does not apply, and on a
+strategy board the filter's answer is exactly the loose work and nothing
+above it. Second, `Mirrored()` gained `why`: on the strategy view a
+why-filtered subscription is the server's membership answer again, because
+a card's membership turns on ancestors the filtered listing does not carry
+— the client cannot mirror what it was not sent. All checks green: go
+build/vet, unit tests for board, apiserver, mcpserver, internal/server and
+the matrix, golangci-lint, the web build.
+
+**Noticed.** The fixture bit the way the cycle-6 fixture did: the strategy
+view does not draw a parentless review card at all (H9's rule), so the
+first draft of the filter test expected "the whole board" back and had to
+say out loud which nine cards the strategy board is — a better assertion
+than counting cards. And the one-rule-two-questions pattern held a third
+time: the filter is `Index.Why` reused, not a second walk; the only new
+code is the selector plumbing, which is mechanism, not design.
+
+**Next.** The `wipLimit` refusal naming the actor's no-why cards (theme 2):
+"hands full" should also say "and these three answer nothing, drop one" —
+the count and the filter are both in place, so the refusal has everything
+to name them with. Then the web UI doors: the drawer's why, the Backlog's
+"Ungrouped" reading as "no why", TeamsModal's wip field. Still open from
+cycles 1–2: `board.NextAfter` (remove or re-doc). Cycles since v0.1.0: 3.
