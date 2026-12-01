@@ -220,6 +220,53 @@ func (h *server) getCard(ctx context.Context, _ *mcp.CallToolRequest, in cardRef
 	return h.cardResource(ctx, svc, boardID, in.UID)
 }
 
+// finishFirstInput is the finish_first selector: whose hands to read.
+type finishFirstInput struct {
+	boardRef
+	User string `json:"user,omitempty" jsonschema:"GitHub login whose hands to read; empty is the person you act for"`
+}
+
+// finishItem is one carried card as a board row, plus what it still weighs —
+// the order's key, so the answer says WHY a card stands where it does.
+type finishItem struct {
+	apiserver.Card
+	Points int `json:"points" jsonschema:"what the card still weighs in hand: its size's points (an umbrella: its open subtasks' sum), never discounted by progress"`
+}
+
+// finishFirstOutput is the carried set in the order that empties it.
+type finishFirstOutput struct {
+	User  string       `json:"user"`
+	Items []finishItem `json:"items"`
+}
+
+func (h *server) finishFirst(ctx context.Context, _ *mcp.CallToolRequest, in finishFirstInput) (*mcp.CallToolResult, finishFirstOutput, error) {
+	svc, boardID, err := h.ref(ctx, in.boardRef)
+	if err != nil {
+		return nil, finishFirstOutput{}, err
+	}
+	login := in.User
+	if login == "" && h.cfg.ResolveLogin != nil {
+		login, _ = h.cfg.ResolveLogin(ctx)
+	}
+	if login == "" {
+		return nil, finishFirstOutput{}, fmt.Errorf("finish_first reads one person's hands: pass user=<login> — there is no signed-in person to default to")
+	}
+	b, err := svc.Board(ctx, boardID)
+	if err != nil {
+		return nil, finishFirstOutput{}, err
+	}
+	ix := board.NewIndex(b)
+	cards := board.FinishFirst(b, login, board.TodayIso())
+	out := finishFirstOutput{User: login, Items: make([]finishItem, 0, len(cards))}
+	for _, c := range cards {
+		out.Items = append(out.Items, finishItem{
+			Card:   apiserver.CardSummaryResourceIn(b, ix, c),
+			Points: board.CarriedPoints(b, c),
+		})
+	}
+	return nil, out, nil
+}
+
 // --- Create / update / delete ------------------------------------------------
 
 // createCardInput describes a card to create, mirroring POST /api/v1/cards —

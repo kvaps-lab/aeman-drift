@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -134,6 +135,8 @@ func TestMCPListsTools(t *testing.T) {
 		"rename_team",
 		"reopen_card",
 		"set_capacity", "set_team_capacity", "set_wip",
+		// The wip limit's other half: the order that empties the hands.
+		"finish_first",
 		// The gestures and reads the boards have and the tool set did not.
 		"finished_earlier", "list_sprints",
 		"list_day_logs", "reorder_teams", "delete_team",
@@ -1073,6 +1076,61 @@ func TestAnAgentSetsTheWipLimitTakeRefusesPast(t *testing.T) {
 	call(t, cs, "take_card", map[string]any{"uid": "p2", "view": "backlog", "team": "alpha"})
 	if got := fake.Card("p2"); got == nil || got.Parked {
 		t.Fatalf("with the limit taken back the take lands: %+v", got)
+	}
+}
+
+// finish_first is set_wip's other half: the limit refuses new work while the
+// hands are full, and this is the order that empties them — the carried
+// cards, lightest first, ties in board order, each row saying what it weighs.
+func TestAnAgentReadsWhatToFinishFirst(t *testing.T) {
+	fake := boardservicetest.New([]board.Card{
+		// In board order: the L first, the tied M's after, the S last.
+		{ItemID: "big", Title: "chart", Team: "alpha", Assignees: []string{"kvaps"}, Size: board.SizeL},
+		{ItemID: "mid-a", Title: "report", Team: "alpha", Assignees: []string{"kvaps"}, Size: board.SizeM},
+		{ItemID: "mid-b", Title: "notes", Team: "alpha", Assignees: []string{"kvaps"}, Size: board.SizeM},
+		{ItemID: "small", Title: "record", Team: "alpha", Assignees: []string{"kvaps"}, Size: board.SizeS},
+		// Not in hand: finished, parked, somebody else's.
+		{ItemID: "done", Title: "closed", Team: "alpha", Assignees: []string{"kvaps"}, Progress: 100},
+		{ItemID: "parked", Title: "later", Team: "alpha", Assignees: []string{"kvaps"}, Parked: true},
+		{ItemID: "theirs", Title: "not mine", Team: "alpha", Assignees: []string{"ann"}, Size: board.SizeS},
+	}, nil)
+	cs := connect(t, Config{Board: "acme", ResolveLogin: func(context.Context) (string, error) {
+		return "kvaps", nil
+	}}, fake)
+	var out struct {
+		User  string `json:"user"`
+		Items []struct {
+			Metadata struct {
+				UID string `json:"uid"`
+			} `json:"metadata"`
+			Points int `json:"points"`
+		} `json:"items"`
+	}
+	if err := json.Unmarshal([]byte(textOf(call(t, cs, "finish_first", map[string]any{}))), &out); err != nil {
+		t.Fatalf("finish_first answer: %v", err)
+	}
+	if out.User != "kvaps" {
+		t.Fatalf("finish_first defaulted to %q, want the person the agent acts for", out.User)
+	}
+	var got []string
+	var points []int
+	for _, it := range out.Items {
+		got = append(got, it.Metadata.UID)
+		points = append(points, it.Points)
+	}
+	if want := []string{"small", "mid-a", "mid-b", "big"}; !slices.Equal(got, want) {
+		t.Fatalf("finish_first order = %v, want %v", got, want)
+	}
+	if want := []int{1, 2, 2, 4}; !slices.Equal(points, want) {
+		t.Fatalf("finish_first points = %v, want %v", points, want)
+	}
+	// Another person's hands are one user= away.
+	out.Items = nil
+	if err := json.Unmarshal([]byte(textOf(call(t, cs, "finish_first", map[string]any{"user": "ann"}))), &out); err != nil {
+		t.Fatalf("finish_first for ann: %v", err)
+	}
+	if len(out.Items) != 1 || out.Items[0].Metadata.UID != "theirs" {
+		t.Fatalf("ann's hands = %+v, want her one card", out.Items)
 	}
 }
 
