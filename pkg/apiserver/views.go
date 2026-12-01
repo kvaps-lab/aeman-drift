@@ -88,7 +88,16 @@ type Selector struct {
 	// otherwise when any task under it does. AND with team, customer and
 	// owner.
 	Status string
+	// Why narrows the listing by the card's why (H16): the one value is
+	// "none" — keep only the cards standing in NO plan item tree, the work
+	// the board cannot say why it exists (the Strategy board's loose work).
+	// A planning card is never kept: it is the why. AND with every other
+	// field selector.
+	Why string
 }
+
+// WhyNone is the why selector's one value (H16).
+const WhyNone = "none"
 
 // ParseSelector reads a selector from query parameters. Unknown views error.
 func ParseSelector(q url.Values) (Selector, error) {
@@ -104,11 +113,15 @@ func ParseSelector(q url.Values) (Selector, error) {
 		Customer:       q.Get("customer"),
 		Owner:          q.Get("owner"),
 		Status:         q.Get("status"),
+		Why:            q.Get("why"),
 		Fields:         q.Get("fields"),
 		Under:          q.Get("under"),
 		Group:          q.Get("group"),
 	}
 	if err := CheckStatus(sel.Status); err != nil {
+		return Selector{}, err
+	}
+	if err := CheckWhy(sel.Why); err != nil {
 		return Selector{}, err
 	}
 	switch sel.Group {
@@ -214,15 +227,17 @@ func strategyCards(b board.Board, ix *board.Index) []board.Card {
 
 // Mirrored reports whether a client can work out this selection's membership
 // itself — mirror it — so a watch may spare it the ADDED and DELETED of its
-// own changes. The Strategy board's team, customer and owner filters are the
-// server's alone (strategyNarrowed): a board filtered by them draws what it
-// was sent, and must be sent what its own change put in or took out.
+// own changes. The Strategy board's team, customer, owner and status filters
+// are the server's alone (strategyNarrowed), and so is why (a card's
+// membership turns on ancestors the filtered listing does not carry): a
+// board filtered by them draws what it was sent, and must be sent what its
+// own change put in or took out.
 func (sel Selector) Mirrored() bool {
 	if sel.View != string(board.ViewStrategy) {
 		return true
 	}
 	return teamSetOf(sel.Team) == nil && setOf(sel.Customer) == nil && setOf(sel.Owner) == nil &&
-		setOf(sel.Status) == nil
+		setOf(sel.Status) == nil && setOf(sel.Why) == nil
 }
 
 // strategyNarrowed applies the Strategy board's team, customer and owner filters
@@ -408,6 +423,17 @@ func CheckStatus(v string) error {
 	return nil
 }
 
+// CheckWhy refuses a why selector naming anything but "none" (H16): a typo
+// is an error, never quietly no filter — the same contract CheckStatus keeps.
+func CheckWhy(v string) error {
+	for s := range setOf(v) {
+		if s != WhyNone {
+			return fmt.Errorf("unknown why %q (want %s)", s, WhyNone)
+		}
+	}
+	return nil
+}
+
 // lockedOn is the derived lock (N3) as the card's resource reports it
 // (status.locked, applyDependencies): on a visitor's board that hid
 // something, a target is judged on the whole board and a blocker the
@@ -537,12 +563,25 @@ func FilterCards(b board.Board, sel Selector) []board.Card {
 	if sel.Under != "" {
 		underIx = index()
 	}
+	// The why filter asks the same question status.why answers (H16): a card
+	// passes "none" when it stands in no plan item tree. CheckWhy guarantees
+	// "none" is the only value, so the filter is simply the cards with no
+	// why — a planning card never passes, it is the why.
+	var whyIx *board.Index
+	if setOf(sel.Why) != nil {
+		whyIx = index()
+	}
 	for _, c := range base {
 		if dayCustomers != nil && !customerOK(dayIx, c, dayCustomers) {
 			continue
 		}
 		if underIx != nil && !isUnder(underIx, c, sel.Under) {
 			continue
+		}
+		if whyIx != nil {
+			if _, ok := whyIx.Why(c); ok {
+				continue
+			}
 		}
 		// "done" is not a stored stage — it is DERIVED from progress, so a
 		// card that is finished has no stage at all — and comparing it

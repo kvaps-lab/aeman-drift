@@ -1088,6 +1088,9 @@ type User = string
 // View defines model for View.
 type View = string
 
+// Why defines model for Why.
+type Why = string
+
 // Zone defines model for Zone.
 type Zone = string
 
@@ -1159,6 +1162,9 @@ type ListCardsParams struct {
 	// Status On the strategy view, a comma-separated set of statuses — `in-progress`, `backlog`, `done`, `locked`, `no-items` — and nothing else (anything else is 400 `invalidSelector`). A task's work status is `done` when it is complete, `backlog` when it is parked, and `in-progress` when it is in work (a date or a sprint, whatever its stage — review, locked and refused are in somebody's hands); a task nobody has placed yet reads as `backlog`. A task also matches `locked` while a dependency holds it (`status.locked`, its own or an ancestor's) and it is not done. A task is listed by its own status, a subtask by its parent task's, a review card by the status of the task it reviews. A goal, an initiative or an epic matches `locked` by itself (`status.locked`, its roll-up not done) and `no-items` by itself (nothing under it, `status.hierarchy.status`), and any other value when a task under it does. Each comes with its ancestors. Several values are OR; with `team`, `customer` and `owner`, AND. `in-progress,backlog,locked,no-items` — every value but `done` — hides exactly the finished work.
 	Status *Status `form:"status,omitempty" json:"status,omitempty"`
 
+	// Why Keep only the cards whose WHY answers the filter (hierarchy.md, H16): `none` — the one value, anything else is 400 `invalidSelector` — keeps the cards standing in NO plan item tree: the open work the board cannot say why it exists, which on the strategy view is exactly the loose work below the tree (H9). A goal, an initiative or an epic is never kept: it is the why. Reads the same rule `status.why` serves, so a listing never disagrees with a card about its answer; with the other field selectors, AND.
+	Why *Why `form:"why,omitempty" json:"why,omitempty"`
+
 	// Fields The resource shape a listing delivers: "summary" (the default, a board row with no description) or "full". Anything else is refused (400).
 	Fields *Fields `form:"fields,omitempty" json:"fields,omitempty"`
 
@@ -1210,6 +1216,9 @@ type FinishedEarlierParams struct {
 	// Status On the strategy view, a comma-separated set of statuses — `in-progress`, `backlog`, `done`, `locked`, `no-items` — and nothing else (anything else is 400 `invalidSelector`). A task's work status is `done` when it is complete, `backlog` when it is parked, and `in-progress` when it is in work (a date or a sprint, whatever its stage — review, locked and refused are in somebody's hands); a task nobody has placed yet reads as `backlog`. A task also matches `locked` while a dependency holds it (`status.locked`, its own or an ancestor's) and it is not done. A task is listed by its own status, a subtask by its parent task's, a review card by the status of the task it reviews. A goal, an initiative or an epic matches `locked` by itself (`status.locked`, its roll-up not done) and `no-items` by itself (nothing under it, `status.hierarchy.status`), and any other value when a task under it does. Each comes with its ancestors. Several values are OR; with `team`, `customer` and `owner`, AND. `in-progress,backlog,locked,no-items` — every value but `done` — hides exactly the finished work.
 	Status *Status `form:"status,omitempty" json:"status,omitempty"`
 
+	// Why Keep only the cards whose WHY answers the filter (hierarchy.md, H16): `none` — the one value, anything else is 400 `invalidSelector` — keeps the cards standing in NO plan item tree: the open work the board cannot say why it exists, which on the strategy view is exactly the loose work below the tree (H9). A goal, an initiative or an epic is never kept: it is the why. Reads the same rule `status.why` serves, so a listing never disagrees with a card about its answer; with the other field selectors, AND.
+	Why *Why `form:"why,omitempty" json:"why,omitempty"`
+
 	// Fields The resource shape a listing delivers: "summary" (the default, a board row with no description) or "full". Anything else is refused (400).
 	Fields *Fields `form:"fields,omitempty" json:"fields,omitempty"`
 
@@ -1251,6 +1260,9 @@ type OwnCardParams struct {
 
 	// Status On the strategy view, a comma-separated set of statuses — `in-progress`, `backlog`, `done`, `locked`, `no-items` — and nothing else (anything else is 400 `invalidSelector`). A task's work status is `done` when it is complete, `backlog` when it is parked, and `in-progress` when it is in work (a date or a sprint, whatever its stage — review, locked and refused are in somebody's hands); a task nobody has placed yet reads as `backlog`. A task also matches `locked` while a dependency holds it (`status.locked`, its own or an ancestor's) and it is not done. A task is listed by its own status, a subtask by its parent task's, a review card by the status of the task it reviews. A goal, an initiative or an epic matches `locked` by itself (`status.locked`, its roll-up not done) and `no-items` by itself (nothing under it, `status.hierarchy.status`), and any other value when a task under it does. Each comes with its ancestors. Several values are OR; with `team`, `customer` and `owner`, AND. `in-progress,backlog,locked,no-items` — every value but `done` — hides exactly the finished work.
 	Status *Status `form:"status,omitempty" json:"status,omitempty"`
+
+	// Why Keep only the cards whose WHY answers the filter (hierarchy.md, H16): `none` — the one value, anything else is 400 `invalidSelector` — keeps the cards standing in NO plan item tree: the open work the board cannot say why it exists, which on the strategy view is exactly the loose work below the tree (H9). A goal, an initiative or an epic is never kept: it is the why. Reads the same rule `status.why` serves, so a listing never disagrees with a card about its answer; with the other field selectors, AND.
+	Why *Why `form:"why,omitempty" json:"why,omitempty"`
 
 	// Fields The resource shape a listing delivers: "summary" (the default, a board row with no description) or "full". Anything else is refused (400).
 	Fields *Fields `form:"fields,omitempty" json:"fields,omitempty"`
@@ -1294,6 +1306,9 @@ type RemoveCardParams struct {
 	// Status On the strategy view, a comma-separated set of statuses — `in-progress`, `backlog`, `done`, `locked`, `no-items` — and nothing else (anything else is 400 `invalidSelector`). A task's work status is `done` when it is complete, `backlog` when it is parked, and `in-progress` when it is in work (a date or a sprint, whatever its stage — review, locked and refused are in somebody's hands); a task nobody has placed yet reads as `backlog`. A task also matches `locked` while a dependency holds it (`status.locked`, its own or an ancestor's) and it is not done. A task is listed by its own status, a subtask by its parent task's, a review card by the status of the task it reviews. A goal, an initiative or an epic matches `locked` by itself (`status.locked`, its roll-up not done) and `no-items` by itself (nothing under it, `status.hierarchy.status`), and any other value when a task under it does. Each comes with its ancestors. Several values are OR; with `team`, `customer` and `owner`, AND. `in-progress,backlog,locked,no-items` — every value but `done` — hides exactly the finished work.
 	Status *Status `form:"status,omitempty" json:"status,omitempty"`
 
+	// Why Keep only the cards whose WHY answers the filter (hierarchy.md, H16): `none` — the one value, anything else is 400 `invalidSelector` — keeps the cards standing in NO plan item tree: the open work the board cannot say why it exists, which on the strategy view is exactly the loose work below the tree (H9). A goal, an initiative or an epic is never kept: it is the why. Reads the same rule `status.why` serves, so a listing never disagrees with a card about its answer; with the other field selectors, AND.
+	Why *Why `form:"why,omitempty" json:"why,omitempty"`
+
 	// Fields The resource shape a listing delivers: "summary" (the default, a board row with no description) or "full". Anything else is refused (400).
 	Fields *Fields `form:"fields,omitempty" json:"fields,omitempty"`
 
@@ -1335,6 +1350,9 @@ type TakeCardParams struct {
 
 	// Status On the strategy view, a comma-separated set of statuses — `in-progress`, `backlog`, `done`, `locked`, `no-items` — and nothing else (anything else is 400 `invalidSelector`). A task's work status is `done` when it is complete, `backlog` when it is parked, and `in-progress` when it is in work (a date or a sprint, whatever its stage — review, locked and refused are in somebody's hands); a task nobody has placed yet reads as `backlog`. A task also matches `locked` while a dependency holds it (`status.locked`, its own or an ancestor's) and it is not done. A task is listed by its own status, a subtask by its parent task's, a review card by the status of the task it reviews. A goal, an initiative or an epic matches `locked` by itself (`status.locked`, its roll-up not done) and `no-items` by itself (nothing under it, `status.hierarchy.status`), and any other value when a task under it does. Each comes with its ancestors. Several values are OR; with `team`, `customer` and `owner`, AND. `in-progress,backlog,locked,no-items` — every value but `done` — hides exactly the finished work.
 	Status *Status `form:"status,omitempty" json:"status,omitempty"`
+
+	// Why Keep only the cards whose WHY answers the filter (hierarchy.md, H16): `none` — the one value, anything else is 400 `invalidSelector` — keeps the cards standing in NO plan item tree: the open work the board cannot say why it exists, which on the strategy view is exactly the loose work below the tree (H9). A goal, an initiative or an epic is never kept: it is the why. Reads the same rule `status.why` serves, so a listing never disagrees with a card about its answer; with the other field selectors, AND.
+	Why *Why `form:"why,omitempty" json:"why,omitempty"`
 
 	// Fields The resource shape a listing delivers: "summary" (the default, a board row with no description) or "full". Anything else is refused (400).
 	Fields *Fields `form:"fields,omitempty" json:"fields,omitempty"`
@@ -2558,6 +2576,19 @@ func (siw *ServerInterfaceWrapper) ListCards(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	// ------------- Optional query parameter "why" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "why", r.URL.Query(), &params.Why, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "why"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "why", Err: err})
+		}
+		return
+	}
+
 	// ------------- Optional query parameter "fields" -------------
 
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "fields", r.URL.Query(), &params.Fields, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
@@ -2817,6 +2848,19 @@ func (siw *ServerInterfaceWrapper) FinishedEarlier(w http.ResponseWriter, r *htt
 		return
 	}
 
+	// ------------- Optional query parameter "why" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "why", r.URL.Query(), &params.Why, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "why"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "why", Err: err})
+		}
+		return
+	}
+
 	// ------------- Optional query parameter "fields" -------------
 
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "fields", r.URL.Query(), &params.Fields, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
@@ -3020,6 +3064,19 @@ func (siw *ServerInterfaceWrapper) OwnCard(w http.ResponseWriter, r *http.Reques
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "why" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "why", r.URL.Query(), &params.Why, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "why"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "why", Err: err})
 		}
 		return
 	}
@@ -3231,6 +3288,19 @@ func (siw *ServerInterfaceWrapper) RemoveCard(w http.ResponseWriter, r *http.Req
 		return
 	}
 
+	// ------------- Optional query parameter "why" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "why", r.URL.Query(), &params.Why, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "why"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "why", Err: err})
+		}
+		return
+	}
+
 	// ------------- Optional query parameter "fields" -------------
 
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "fields", r.URL.Query(), &params.Fields, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
@@ -3434,6 +3504,19 @@ func (siw *ServerInterfaceWrapper) TakeCard(w http.ResponseWriter, r *http.Reque
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "status"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "status", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "why" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "why", r.URL.Query(), &params.Why, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "why"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "why", Err: err})
 		}
 		return
 	}
