@@ -679,11 +679,17 @@ task.
   team and owner as a lineage entry carries them; never derived by a
   client. The absence is counted too: `members[].noWhy` is how many of a
   person's carried cards stand in no tree (`board.NoWhyNow` over exactly
-  the `carrying` set). Pinned by board `TestACardsWhyIsTheRootOfItsTree`,
+  the `carrying` set). And it is asked back: `why=none` on a listing keeps
+  exactly the cards standing in no tree — the loose work below the Strategy
+  board, the unjustified rows of any board — the one value (`none`); a
+  planning card is never kept, it is the why. Pinned by board
+  `TestACardsWhyIsTheRootOfItsTree`,
   `TestACardInNoTreeHasNoWhy`, `TestAReviewCardsWhyIsItsTasks`,
   `TestWhyStopsOnAParentCycle`, `TestWhyTheOneCardFormAgrees`,
   `TestNoWhyNowCountsTheCarriedCardsWithNoWhy`; apiserver
-  `TestACardResourceCarriesItsWhy`, `TestMembersCountTheCarriedCardsWithNoWhy`.
+  `TestACardResourceCarriesItsWhy`, `TestMembersCountTheCarriedCardsWithNoWhy`,
+  `TestTheWhyNoneFilter`, `TestTheWhySelectorIsReadAndChecked`; server
+  `TestTheWhyFilterOverHTTP`; mcp `TestMCPListCardsFiltersByWhy`.
 
 Retired: G28, G29, G38, G56 (processes); G15, G54, G57 (mirrors, and the
 subtask-in-a-column rule); B14 and the slot clauses of D2/D6 together
