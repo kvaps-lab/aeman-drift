@@ -1,6 +1,9 @@
 package board
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestCarryingNowCountsAcrossEveryTeam(t *testing.T) {
 	t.Parallel()
@@ -100,4 +103,66 @@ func TestCarryingNowCountsWorkOwedAndWorkOfToday(t *testing.T) {
 	if got := CarryingNow(b, today); got["kvaps"] != 3 {
 		t.Fatalf("CarryingNow = %v, want 3", got)
 	}
+}
+
+// FinishFirst is the wip limit's other half: the limit refuses new work
+// while the hands are full, and this is the order that empties them — the
+// carried cards, lightest first, ties keeping the board's own order.
+func TestFinishFirstEmptiesTheHandsLightestFirst(t *testing.T) {
+	t.Parallel()
+	today := "2026-09-02"
+
+	b := Board{Cards: []Card{
+		// In board order: the L stands first, the two M's after it, the S
+		// last — the finish-first order reverses the weights and leaves the
+		// tied M's in the place the board gave them.
+		{ItemID: "big", Title: "Chart", Assignees: []string{"kvaps"}, Size: SizeL},
+		{ItemID: "mid-a", Title: "Report", Assignees: []string{"kvaps"}, Size: SizeM},
+		{ItemID: "mid-b", Title: "Notes", Assignees: []string{"kvaps"}, Size: SizeM},
+		{ItemID: "small", Title: "Record", Assignees: []string{"kvaps"}, Size: SizeS},
+		// Not in hand, so not in the answer: finished, parked, somebody's.
+		{ItemID: "done", Title: "Closed", Assignees: []string{"kvaps"}, Progress: 100},
+		{ItemID: "parked", Title: "Later", Assignees: []string{"kvaps"}, Parked: true},
+		{ItemID: "theirs", Title: "Not mine", Assignees: []string{"ann"}, Size: SizeS},
+	}}
+	if got, want := idsOf(FinishFirst(b, "kvaps", today)), []string{"small", "mid-a", "mid-b", "big"}; !slices.Equal(got, want) {
+		t.Fatalf("FinishFirst = %v, want %v", got, want)
+	}
+	if got := CarriedPoints(b, b.Cards[0]); got != 4 {
+		t.Errorf("CarriedPoints(big) = %d, want 4", got)
+	}
+	if got := FinishFirst(b, "ann", today); len(got) != 1 || got[0].ItemID != "theirs" {
+		t.Errorf("FinishFirst(ann) = %v, want her one card", idsOf(got))
+	}
+	if got := FinishFirst(b, "nobody", today); len(got) != 0 {
+		t.Errorf("FinishFirst(nobody) = %v, want nothing", idsOf(got))
+	}
+}
+
+// An umbrella in hand weighs its OPEN children — the LoadNow accounting —
+// so the last pieces of a split card are the cheap close they are.
+func TestFinishFirstWeighsAnUmbrellaByItsOpenChildren(t *testing.T) {
+	t.Parallel()
+	today := "2026-09-02"
+
+	b := Board{Cards: []Card{
+		{ItemID: "flat", Title: "Report", Assignees: []string{"kvaps"}, Size: SizeM},
+		{ItemID: "umbrella", Title: "Chart", Assignees: []string{"kvaps"}, Size: SizeL},
+		{ItemID: "piece-done", Title: "Piece", Parent: "umbrella", Assignees: []string{"kvaps"}, Size: SizeL, Progress: 100},
+		{ItemID: "piece-open", Title: "Piece", Parent: "umbrella", Assignees: []string{"kvaps"}, Size: SizeS},
+	}}
+	if got := CarriedPoints(b, b.Cards[1]); got != 1 {
+		t.Fatalf("CarriedPoints(umbrella) = %d, want 1 (the open child alone)", got)
+	}
+	if got, want := idsOf(FinishFirst(b, "kvaps", today)), []string{"umbrella", "flat"}; !slices.Equal(got, want) {
+		t.Fatalf("FinishFirst = %v, want the umbrella (1 point open) before the flat M %v", got, want)
+	}
+}
+
+func idsOf(cards []Card) []string {
+	ids := make([]string, 0, len(cards))
+	for _, c := range cards {
+		ids = append(ids, c.ItemID)
+	}
+	return ids
 }

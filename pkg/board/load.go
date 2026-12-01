@@ -1,5 +1,7 @@
 package board
 
+import "sort"
+
 // CarryingNow is how much work a person is holding at this moment, counted
 // across EVERY team.
 //
@@ -56,4 +58,37 @@ func carriedNow(c Card, _ string, planning map[string]bool) bool {
 		return false
 	}
 	return !Complete(c.Stage, c.Progress) && !InBacklog(c)
+}
+
+// CarriedPoints is what one card still weighs IN HAND — the addend LoadNow
+// sums: its own weight, or an umbrella's OPEN children's (carriedWith). It
+// is the board's accounting of what is left, never discounted by progress:
+// a card at 90% still weighs what it weighs until it is done.
+func CarriedPoints(b Board, c Card) int { return carriedWith(kidsOf(b), c) }
+
+// FinishFirst is the order that EMPTIES a person's hands: exactly the cards
+// CarryingNow counts for them — theirs, open, not parked, the carriedNow set
+// — lightest first by what each still weighs (CarriedPoints), ties in board
+// order. The place breaks a tie, so the answer is the board's own and not a
+// score: nothing here is derived but the weight somebody already recorded.
+//
+// It is the wip limit's other half (K11): the limit refuses NEW work while
+// the hands are full, and this says which in-hand work closes first, so the
+// hands empty fastest — finish before you start. Finished work is not in the
+// set at all: a done card is closed, not scheduled.
+func FinishFirst(b Board, login, today string) []Card {
+	kids := kidsOf(b)
+	planning := PlanningIDs(b)
+	var out []Card
+	for _, c := range b.Cards {
+		if carriedNow(c, today, planning) && c.Assignees[0] == login {
+			out = append(out, c)
+		}
+	}
+	// b.Cards is the board's order, so a stable sort by weight leaves every
+	// tie in the place the board already gave it.
+	sort.SliceStable(out, func(i, j int) bool {
+		return carriedWith(kids, out[i]) < carriedWith(kids, out[j])
+	})
+	return out
 }
